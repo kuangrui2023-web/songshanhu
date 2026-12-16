@@ -40,11 +40,12 @@ jobs:
           echo "Supabase 配置已就绪：$SUPABASE_URL"
 
       # 直接从当前源码构建静态站点，不再解压任何 tar.gz 包。
-      # 站点部署在 https://<账号>.github.io/<仓库名>/，basePath 自动取仓库名。
+      # 已绑定自定义域名 https://www.dgpark.cn，站点部署在域名根路径（basePath 留空）。
+      # 如果以后去掉自定义域名、改回 <账号>.github.io/<仓库名>/，这里要改回 /${{ github.event.repository.name }}。
       - run: npm run build
         env:
           GITHUB_PAGES: 'true'
-          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_BASE_PATH: ''
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_AMAP_KEY: ${{ vars.NEXT_PUBLIC_AMAP_KEY }}

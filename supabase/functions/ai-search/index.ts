@@ -8,7 +8,7 @@ const Fees = (globalThis as unknown as {SiteFees:{
   feeMode(query:unknown):boolean|null;
 }}).SiteFees;
 // DeepSeek is called only here. Browser receives public listing IDs and text.
-const allowedOrigins = new Set(['https://kuangrui2023-web.github.io','https://ning73988-jpg.github.io','https://songshanhu-enterprise-spaces.pages.dev','https://denglai.xin','https://www.denglai.xin','http://localhost:3000','http://127.0.0.1:3000','http://127.0.0.1:5183']);
+const allowedOrigins = new Set(['https://www.dgpark.cn','https://dgpark.cn','https://kuangrui2023-web.github.io','https://ning73988-jpg.github.io','https://songshanhu-enterprise-spaces.pages.dev','https://denglai.xin','https://www.denglai.xin','http://localhost:3000','http://127.0.0.1:3000','http://127.0.0.1:5183']);
 type Row = Record<string, unknown>;
 class SearchError extends Error { constructor(public code:string,message:string,public status=503){super(message);} }
 const text=(value:unknown,max=160)=>typeof value==='string'?value.slice(0,max):'';
@@ -66,7 +66,7 @@ criteria必须完整表达全部硬条件，不能因为目录中没匹配就漏
 
 Deno.serve(async(request:Request)=>{
   const origin=request.headers.get('origin')||'';
-  const cors={'Access-Control-Allow-Origin':allowedOrigins.has(origin)?origin:'https://ning73988-jpg.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS',Vary:'Origin','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+  const cors={'Access-Control-Allow-Origin':allowedOrigins.has(origin)?origin:'https://www.dgpark.cn','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS',Vary:'Origin','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
   const respond=(body:unknown,status=200)=>Response.json(body,{status,headers:cors});
   if(!allowedOrigins.has(origin))return respond({code:'ORIGIN',message:'不允许的请求来源'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});

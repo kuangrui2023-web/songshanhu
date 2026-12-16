@@ -3,6 +3,8 @@
 const MCP_URL = 'https://bizveris.kuaicha365.com/mcp';
 const TOOL_ID = 'basic_get_enterprise_basic_info';
 const allowedOrigins = new Set([
+  'https://www.dgpark.cn',
+  'https://dgpark.cn',
   'https://kuangrui2023-web.github.io',
   'https://denglai.xin',
   'https://www.denglai.xin',
@@ -13,7 +15,7 @@ const allowedOrigins = new Set([
 ]);
 
 const corsHeaders = (origin: string) => ({
-  'Access-Control-Allow-Origin': allowedOrigins.has(origin) ? origin : 'https://kuangrui2023-web.github.io',
+  'Access-Control-Allow-Origin': allowedOrigins.has(origin) ? origin : 'https://www.dgpark.cn',
   'Access-Control-Allow-Headers': 'authorization,apikey,content-type',
   'Access-Control-Allow-Methods': 'POST,OPTIONS',
   Vary: 'Origin',

@@ -1,5 +1,5 @@
 // Admin-only account creation. Service credentials and passwords never enter logs.
-const allowedOrigins = new Set(['https://kuangrui2023-web.github.io','https://ning73988-jpg.github.io','https://denglai.xin','https://www.denglai.xin','https://songshanhu-enterprise-spaces.pages.dev','http://localhost:3000','http://localhost:3001']);
+const allowedOrigins = new Set(['https://www.dgpark.cn','https://dgpark.cn','https://kuangrui2023-web.github.io','https://ning73988-jpg.github.io','https://denglai.xin','https://www.denglai.xin','https://songshanhu-enterprise-spaces.pages.dev','http://localhost:3000','http://localhost:3001']);
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get('origin') || '';
   const allowed = allowedOrigins.has(origin);

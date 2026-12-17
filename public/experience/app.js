@@ -145,43 +145,68 @@ function renderHome() {
   const f = State.filters;
   const selectedFilters = [['usage','房源类型'],['park','所属片区'],['area','可租面积'],['rent','租金单价'],['orientation','朝向'],['decoration','装修'],['layout','格局']].filter(([key])=>f[key]&&f[key]!=='全部');
   const activeCount=selectedFilters.length;
+  const bState = window.SiteBuildings && window.SiteBuildings.state ? window.SiteBuildings.state : null;
+  const cState = window.SiteCompanies && window.SiteCompanies.state ? window.SiteCompanies.state : null;
+  const buildingsReady = Boolean(bState && !(bState.loading && !bState.buildings.length) && !bState.error);
+  const companiesReady = Boolean(cState && !(cState.loading && !cState.items.length) && !cState.error);
+  const buildingTotal = buildingsReady ? bState.buildings.length : null;
+  const vacantTotal = buildingsReady ? bState.units.filter(u => u.status === 'vacant').length : null;
+  const companyTotal = companiesReady ? cState.items.length : null;
+  const companyTotalText = companyTotal == null ? '—' : companyTotal.toLocaleString('en-US');
+  const officeCount = State.listingsLoading ? '正在读取…' : State.listingsError ? '暂未取得数据' : online.filter(l => (l.usage || '写字楼') === '写字楼').length + ' 套';
+  const factoryCount = State.listingsLoading ? '正在读取…' : State.listingsError ? '暂未取得数据' : online.filter(l => l.usage === '厂房').length + ' 套';
 
   return `
-  <div class="home-hero">
+  <div class="home-hero v2">
     <div class="hero-inner">
-    <div class="hero-intro">
-      <span class="hero-eyebrow">东莞 · 松山湖 / 企业空间与产业资源</span>
-      <h2>找到适合企业的<br>下一处空间</h2>
-      <p>写字楼、厂房与研发空间，按面积、租金和交付条件筛选。</p>
-    </div>
-    <div class="hero-entries is-four">
-      <button type="button" class="hero-entry" data-act="entry:usage" data-v="写字楼">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 011-1h9a1 1 0 011 1v16"/><path d="M15 9h4a1 1 0 011 1v11"/><path d="M8 8h2M8 12h2M8 16h2M11.5 21v-3.5h2.5V21M2 21h20"/></svg>
-        <b>写字楼</b><span> ${State.listingsLoading ? "正在读取…" : State.listingsError ? "暂未取得数据" : online.filter(l => (l.usage || '写字楼') === '写字楼').length + " 套在租"}</span>
-      </button>
-      <button type="button" class="hero-entry" data-act="entry:usage" data-v="厂房">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M3 20V9l6 4V9l6 4V4h5v16"/><path d="M17 13h1M17 16h1M17 8h1"/></svg>
-        <b>厂房</b><span> ${State.listingsLoading ? "正在读取…" : State.listingsError ? "暂未取得数据" : online.filter(l => l.usage === '厂房').length + " 套在租"}</span>
-      </button>
-      <button type="button" class="hero-entry" data-act="open:resources">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        <b>产业资源</b><span> 企业 · 需求 · 服务</span>
-      </button>
-      <button type="button" class="hero-entry" data-act="open:companies">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"/></svg>
-        <b>入驻企业</b><span> ${companyEntryNote()}</span>
-      </button>
-    </div>
-    <div class="hero-sub">园区直租·免佣看房·工商注册·高新申报·股权融资·法律咨询</div>
-    <div class="hero-stats">
-      <div class="hero-stat"><b>${unavailable ? "—" : online.length}</b><span>在租房源</span></div>
-      <div class="hero-stat"><b>${unavailable ? "—" : parkCount}</b><span>覆盖片区</span></div>
-      <div class="hero-stat"><b>${unavailable ? "—" : (totalArea / 10000).toFixed(2)}</b><span>万㎡可租</span></div>
-    </div>
+      <div class="hero-intro">
+        <span class="hero-eyebrow">东莞 · 松山湖 / 企业空间与产业资源</span>
+        <h2>找到适合企业的<br>下一处空间</h2>
+        <p>写字楼、厂房与研发空间，按面积、租金和交付条件筛选；也可直接告诉 AI 你的需求。</p>
+        ${window.HomeSearch.markup(online)}
+        <div class="entry-links">
+          <button type="button" class="entry-link" data-act="entry:usage" data-v="写字楼">
+            <span class="entry-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 011-1h9a1 1 0 011 1v16"/><path d="M15 9h4a1 1 0 011 1v11"/><path d="M8 8h2M8 12h2M8 16h2M11.5 21v-3.5h2.5V21M2 21h20"/></svg></span>
+            <span><b>写字楼</b><em>${officeCount}</em></span>
+          </button>
+          <button type="button" class="entry-link" data-act="entry:usage" data-v="厂房">
+            <span class="entry-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M3 20V9l6 4V9l6 4V4h5v16"/><path d="M17 13h1M17 16h1M17 8h1"/></svg></span>
+            <span><b>厂房</b><em>${factoryCount}</em></span>
+          </button>
+          <button type="button" class="entry-link" data-act="open:resources">
+            <span class="entry-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+            <span><b>产业资源</b><em>企业 · 需求 · 服务</em></span>
+          </button>
+          <button type="button" class="entry-link" data-act="open:companies">
+            <span class="entry-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"/></svg></span>
+            <span><b>入驻企业</b><em>${companyEntryNote()}</em></span>
+          </button>
+        </div>
+        <div class="hero-sub">园区直租 · 免佣看房 · 工商注册 · 高新申报 · 股权融资 · 法律咨询</div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-photo">
+          <img src="assets/hero-pine-lake.svg" alt="">
+          <span class="tag-live"><i></i>实时数据</span>
+        </div>
+        <div class="float-card f1">
+          <span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/></svg></span>
+          <div><b class="serif">${buildingTotal == null ? '—' : buildingTotal}</b><small>栋园区楼宇</small></div>
+        </div>
+        <div class="float-card f2">
+          <span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-5-4.4-5.7"/></svg></span>
+          <div><b class="serif">${companyTotalText}</b><small>家入驻企业</small></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  ${window.HomeSearch.markup(online)}
+  <div class="kpi-strip">
+    <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/></svg></span><div><b>${unavailable ? '—' : online.length}</b><small>在租房源</small></div></div>
+    <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 10h2M13 10h2M9 14h2M13 14h2"/></svg></span><div><b>${buildingTotal == null ? '—' : buildingTotal}</b><small>园区楼宇</small></div></div>
+    <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-5-4.4-5.7"/></svg></span><div><b>${companyTotalText}</b><small>家入驻企业</small></div></div>
+    <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>${vacantTotal == null ? '—' : vacantTotal}</b><small>套空置办公室</small></div></div>
+  </div>
 
   ${buildingSection}
 
@@ -1362,18 +1387,24 @@ function syncUrl() {
   try {
     const u = new URL(location.href);
     if (State.view === 'detail' && State.params.id) {
-      if (u.searchParams.get('id') === State.params.id && !u.searchParams.has('building')) return;
+      if (u.searchParams.get('id') === State.params.id && !u.searchParams.has('building') && !u.searchParams.has('tower')) return;
       u.searchParams.set('id', State.params.id);
       u.searchParams.delete('building');
+      u.searchParams.delete('tower');
     } else if (State.view === 'building' && State.params.buildingId) {
-      /* 楼栋导览也写进地址栏：?building=楼栋ID，方便招商顾问把一栋楼直接发给客户 */
-      if (u.searchParams.get('building') === State.params.buildingId && !u.searchParams.has('id')) return;
+      /* 楼栋导览也写进地址栏：?building=楼栋ID，可选 &tower=3（分栋楼栋直接定位到某一栋） */
+      const tower = State.params.tower || '';
+      if (u.searchParams.get('building') === State.params.buildingId
+        && (u.searchParams.get('tower') || '') === tower
+        && !u.searchParams.has('id')) return;
       u.searchParams.set('building', State.params.buildingId);
+      if (tower) u.searchParams.set('tower', tower); else u.searchParams.delete('tower');
       u.searchParams.delete('id');
     } else {
-      if (!u.searchParams.has('id') && !u.searchParams.has('building')) return;
+      if (!u.searchParams.has('id') && !u.searchParams.has('building') && !u.searchParams.has('tower')) return;
       u.searchParams.delete('id');
       u.searchParams.delete('building');
+      u.searchParams.delete('tower');
     }
     history.replaceState(null, '', u.pathname + u.search + (u.hash || ''));
   } catch (e) { /* 某些容器不支持，静默跳过 */ }
@@ -4356,6 +4387,7 @@ function boot() {
   if (deepBuilding) {
     /* 楼栋深链：数据由 buildings.js 异步读取，先进入导览页，读完自动渲染；找不到会提示已下架 */
     State.params.buildingId = deepBuilding;
+    State.params.tower = sp.get('tower') || '';
     if (typeof window.SiteBuildings?.load === 'function') void window.SiteBuildings.load(false);
     if (typeof window.SiteCompanies?.load === 'function') void window.SiteCompanies.load(false);
     setView('building', false);

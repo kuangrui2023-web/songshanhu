@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="松山湖园区楼宇与湖景插画">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EAF7F1"/>
+      <stop offset=".55" stop-color="#CFEDE0"/>
+      <stop offset="1" stop-color="#7CC4AB"/>
+    </linearGradient>
+    <linearGradient id="bldg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16543F"/>
+      <stop offset="1" stop-color="#0B3528"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2E8E75"/>
+      <stop offset="1" stop-color="#66BDA1"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="300" fill="url(#sky)"/>
+  <circle cx="405" cy="66" r="30" fill="#F7E4B8" opacity=".9"/>
+  <path d="M0 208 C90 180 170 196 250 186 C340 174 420 190 520 170 L520 300 L0 300Z" fill="url(#lake)" opacity=".85"/>
+  <g fill="url(#bldg)">
+    <rect x="70" y="112" width="58" height="116" rx="4"/>
+    <rect x="138" y="86" width="72" height="142" rx="4"/>
+    <rect x="220" y="124" width="48" height="104" rx="4"/>
+    <rect x="278" y="98" width="66" height="130" rx="4"/>
+    <rect x="354" y="134" width="52" height="94" rx="4"/>
+    <rect x="416" y="110" width="58" height="118" rx="4"/>
+  </g>
+  <g fill="#F7E4B8" opacity=".75">
+    <rect x="80" y="126" width="8" height="8"/><rect x="96" y="126" width="8" height="8"/>
+    <rect x="80" y="142" width="8" height="8"/><rect x="96" y="142" width="8" height="8"/>
+    <rect x="150" y="100" width="9" height="9"/><rect x="168" y="100" width="9" height="9"/><rect x="186" y="100" width="9" height="9"/>
+    <rect x="150" y="118" width="9" height="9"/><rect x="186" y="118" width="9" height="9"/>
+    <rect x="292" y="114" width="9" height="9"/><rect x="310" y="114" width="9" height="9"/><rect x="328" y="114" width="9" height="9"/>
+    <rect x="292" y="132" width="9" height="9"/><rect x="328" y="132" width="9" height="9"/>
+    <rect x="430" y="126" width="8" height="8"/><rect x="446" y="126" width="8" height="8"/><rect x="430" y="142" width="8" height="8"/>
+  </g>
+  <g fill="#0B3528" opacity=".88">
+    <path d="M26 236 l14-34 14 34z"/><rect x="36" y="232" width="6" height="22"/>
+    <path d="M462 230 l16-40 16 40z"/><rect x="474" y="226" width="7" height="28"/>
+    <path d="M494 238 l11-26 11 26z"/><rect x="502" y="234" width="5" height="20"/>
+    <path d="M8 242 l10-24 10 24z"/><rect x="15" y="238" width="5" height="18"/>
+  </g>
+  <path d="M0 262 C120 248 240 268 360 254 C440 246 490 252 520 246 L520 300 L0 300Z" fill="#0B3528" opacity=".22"/>
+</svg>

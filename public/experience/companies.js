@@ -28,11 +28,13 @@
     state.loading = true; state.error = ''; state.errorCode = '';
     if (typeof render === 'function') render();
     const gate = new AbortController();
-    const timer = setTimeout(() => gate.abort(), 15000);
-    try {
-      const url = base + '/rest/v1/public_companies?select=*&order=name.asc&limit=2000';
-      const response = await fetch(url, {
-        headers: { apikey: key, Authorization: 'Bearer ' + key },
+    const timer = setTimeout(() => gate.abort(), 60000);
+    // Supabase/PostgREST 单次最多返回 1000 行，企业超过 1000 家时必须用 Range 分页取全，
+    // 否则列表、行业分布和楼栋企业数都会只统计前 1000 家。
+    const PAGE_SIZE = 1000;
+    const fetchPage = async (from) => {
+      const response = await fetch(base + '/rest/v1/public_companies?select=*&order=name.asc,id.asc', {
+        headers: { apikey: key, Authorization: 'Bearer ' + key, Range: from + '-' + (from + PAGE_SIZE - 1), Prefer: 'count=exact' },
         cache: 'no-store',
         signal: gate.signal,
       });
@@ -42,7 +44,30 @@
         throw error;
       }
       const rows = await response.json();
-      state.items = Array.isArray(rows) ? rows.map(normalize) : [];
+      const range = response.headers.get('content-range') || '';
+      const totalMatch = range.match(/\/(\d+)$/);
+      return { rows: Array.isArray(rows) ? rows : [], total: totalMatch ? Number(totalMatch[1]) : null };
+    };
+    try {
+      const first = await fetchPage(0);
+      let all = first.rows.slice();
+      const total = first.total;
+      if (total && total > PAGE_SIZE) {
+        const rest = [];
+        for (let from = PAGE_SIZE; from < total; from += PAGE_SIZE) rest.push(fetchPage(from));
+        const pages = await Promise.all(rest);
+        pages.forEach(page => { all = all.concat(page.rows); });
+      } else if (!total && first.rows.length === PAGE_SIZE) {
+        for (let from = PAGE_SIZE; ; from += PAGE_SIZE) {
+          const page = await fetchPage(from);
+          all = all.concat(page.rows);
+          if (page.rows.length < PAGE_SIZE) break;
+          if (from > 50000) break;
+        }
+      }
+      const seen = new Set();
+      all = all.filter(row => { if (!row || seen.has(row.id)) return false; seen.add(row.id); return true; });
+      state.items = all.map(normalize);
       state.loaded = true;
     } catch (error) {
       state.errorCode = error.status ? 'HTTP_' + error.status : (error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK');
@@ -68,6 +93,9 @@
       buildingId: row.building_id || '',
       room: row.room || '',
       floor: row.floor || '',
+      tower: row.tower || '',
+      unit: row.unit || '',
+      tenancyStatus: row.tenancy_status || '',
       industry: row.industry || '',
       status: row.status || '',
       establishedOn: row.established_on || '',

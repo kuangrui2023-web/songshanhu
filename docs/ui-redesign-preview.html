@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>松山湖产业空间 · UI 改版方案 v1.0</title>
+<style>
+/* ============ 设计令牌（新方案：湖光 · 松影） ============ */
+:root {
+  --brand-900: #08382A;
+  --brand-800: #0A4A36;
+  --brand-700: #0B5C43;
+  --brand-600: #0F7A58;
+  --brand-500: #15936B;
+  --brand-100: #E4F4EC;
+  --brand-50: #F0F9F4;
+  --lake-700: #0B5E75;
+  --lake-600: #0E7490;
+  --lake-100: #DFF3F9;
+  --gold-600: #B5822F;
+  --gold-500: #C9953C;
+  --gold-100: #FBF2DF;
+  --ink-900: #12251C;
+  --ink-700: #2B4036;
+  --ink-600: #45594F;
+  --ink-400: #70857B;
+  --ink-300: #9AACA3;
+  --line: #E1EAE3;
+  --line-soft: #EDF2EE;
+  --canvas: #F6F8F5;
+  --surface: #FFFFFF;
+  --surface-2: #FBFCFA;
+  --ok: #12805C;
+  --ok-bg: #E3F5EE;
+  --warn: #B26A00;
+  --warn-bg: #FFF4E0;
+  --danger: #C0392B;
+  --danger-bg: #FDECEA;
+  --shadow-1: 0 1px 2px rgba(18,37,28,.05), 0 1px 3px rgba(18,37,28,.04);
+  --shadow-2: 0 2px 4px rgba(18,37,28,.04), 0 14px 36px rgba(18,37,28,.10);
+  --r-card: 16px;
+  --r-input: 12px;
+  --r-pill: 999px;
+  --font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+}
+html[data-theme="dark"] {
+  --brand-900: #062A20;
+  --brand-800: #0A3C2D;
+  --brand-700: #0E523D;
+  --brand-600: #2FA77D;
+  --brand-500: #3DBB8E;
+  --brand-100: #143A2C;
+  --brand-50: #102A21;
+  --lake-700: #22A3C2;
+  --lake-600: #3BB5D2;
+  --lake-100: #12323C;
+  --gold-500: #D9A94C;
+  --gold-100: #332816;
+  --ink-900: #F2F7F4;
+  --ink-700: #D5E2DB;
+  --ink-600: #A9BDB3;
+  --ink-400: #7F978C;
+  --ink-300: #5F786D;
+  --line: #243B31;
+  --line-soft: #1C3028;
+  --canvas: #0B1612;
+  --surface: #12231C;
+  --surface-2: #172C23;
+  --ok-bg: #123A2C;
+  --warn-bg: #3A2D14;
+  --danger-bg: #3C1E1A;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-2: 0 14px 36px rgba(0,0,0,.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background .25s ease, color .25s ease;
+}
+.serif { font-family: var(--font-serif); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+/* ============ 方案页头 ============ */
+.prop-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.prop-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+.prop-brand .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--brand-700); display: grid; place-items: center; }
+.prop-brand small { font-weight: 500; color: var(--ink-400); margin-left: 6px; letter-spacing: .08em; font-size: 11px; }
+.theme-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-700); font-size: 12.5px;
+}
+.theme-btn:hover { border-color: var(--brand-500); color: var(--brand-600); }
+
+/* ============ 封面 ============ */
+.cover {
+  position: relative; overflow: hidden;
+  margin: 28px auto 0; max-width: 1200px; border-radius: 24px;
+  background: linear-gradient(135deg, var(--brand-900) 0%, var(--brand-700) 55%, #11786a 100%);
+  color: #fff; padding: 56px 56px 52px;
+  box-shadow: var(--shadow-2);
+}
+.cover::before {
+  content: ""; position: absolute; right: -120px; top: -140px; width: 520px; height: 520px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16), transparent 65%);
+}
+.cover::after {
+  content: ""; position: absolute; right: 40px; bottom: -150px; width: 420px; height: 420px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(201,149,60,.28), transparent 62%);
+}
+.cover .eyebrow { position: relative; z-index: 1; font-size: 12px; letter-spacing: .18em; opacity: .78; text-transform: uppercase; }
+.cover h1 { position: relative; z-index: 1; margin: 16px 0 14px; font-size: 44px; line-height: 1.18; font-weight: 600; letter-spacing: .02em; max-width: 760px; }
+.cover h1 em { font-style: normal; color: #F2D9A4; }
+.cover p { position: relative; z-index: 1; max-width: 620px; margin: 0; color: rgba(255,255,255,.82); font-size: 15px; }
+.cover .tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.cover .tags span { padding: 6px 13px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); font-size: 12px; }
+
+/* ============ 通用板块 ============ */
+.section { padding: 54px 0 8px; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.sec-head .no { font-size: 12px; letter-spacing: .16em; color: var(--brand-600); font-weight: 700; }
+.sec-head h2 { margin: 6px 0 0; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
+.sec-head p { margin: 0; color: var(--ink-400); font-size: 13px; max-width: 520px; text-align: right; }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: 26px; box-shadow: var(--shadow-1);
+}
+/* 诊断三栏 */
+.diag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.diag-card h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.diag-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.diag-card li { position: relative; padding-left: 18px; color: var(--ink-600); font-size: 13px; line-height: 1.65; }
+.diag-card li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-500); }
+.diag-card.keep li::before { background: var(--gold-500); }
+.diag-card.prob li::before { background: var(--danger); }
+.dot-tag { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: var(--brand-100); color: var(--brand-700); font-weight: 600; }
+html[data-theme="dark"] .dot-tag { color: var(--brand-500); }
+
+/* 色板 */
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.swatch { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.swatch .chip { height: 62px; }
+.swatch .meta { padding: 8px 10px; }
+.swatch .meta b { display: block; font-size: 12px; }
+.swatch .meta small { color: var(--ink-400); font-size: 10.5px; letter-spacing: .03em; }
+.sub-title { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--ink-400); margin: 26px 0 12px; text-transform: uppercase; }
+.sub-title:first-child { margin-top: 0; }
+.tok-cols { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; }
+.type-row { display: flex; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.type-row:last-child { border-bottom: 0; }
+.type-row .lbl { width: 128px; flex: 0 0 auto; font-size: 11px; color: var(--ink-400); letter-spacing: .04em; }
+.comp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.ui-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent; font-size: 13.5px; font-weight: 600; }
+.ui-btn.pri { background: var(--brand-700); color: #fff; box-shadow: 0 4px 12px rgba(11,92,67,.25); }
+.ui-btn.pri:hover { background: var(--brand-600); }
+.ui-btn.ghost { background: var(--surface); border-color: var(--line); color: var(--ink-700); }
+.ui-btn.soft { background: var(--brand-100); color: var(--brand-700); }
+html[data-theme="dark"] .ui-btn.soft { color: var(--brand-500); }
+.ui-btn.lake { background: var(--lake-100); color: var(--lake-700); }
+.ui-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; color: var(--ink-600); }
+.ui-chip.on { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
+.ui-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.ui-badge.ok { background: var(--ok-bg); color: var(--ok); }
+.ui-badge.warn { background: var(--warn-bg); color: var(--warn); }
+.ui-badge.dgr { background: var(--danger-bg); color: var(--danger); }
+.ui-badge.info { background: var(--lake-100); color: var(--lake-700); }
+.ui-badge.gold { background: var(--gold-100); color: var(--gold-600); }
+.skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--line-soft) 25%, var(--line) 37%, var(--line-soft) 63%); background-size: 400% 100%; animation: sh 1.4s ease infinite; }
+@keyframes sh { 0% { background-position: 100% 0 } 100% { background-position: 0 0 } }
+
+/* ============ 浏览器框 & 站点示意 ============ */
+.browser { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-2); }
+.browser-bar { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.browser-bar .dots { display: flex; gap: 6px; }
+.browser-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.browser-bar .dots i:nth-child(1) { background: #EE6A5F; }
+.browser-bar .dots i:nth-child(2) { background: #F5BD4F; }
+.browser-bar .dots i:nth-child(3) { background: #61C454; }
+.browser-bar .url { flex: 1; max-width: 380px; margin: 0 auto; height: 24px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ink-400); gap: 6px; }
+
+.site { background: var(--canvas); color: var(--ink-900); }
+.site-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 34px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-soft); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: .02em; }
+.brand .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--brand-700); color: #fff; display: grid; place-items: center; }
+.brand small { font-size: 10px; color: var(--ink-400); font-weight: 600; letter-spacing: .12em; margin-left: 4px; }
+.site-links { display: flex; gap: 4px; align-items: center; }
+.site-links a { padding: 7px 13px; border-radius: 999px; font-size: 13px; color: var(--ink-600); }
+.site-links a.on { background: var(--brand-700); color: #fff; font-weight: 600; }
+.site-links a:not(.on):hover { background: var(--brand-50); color: var(--brand-700); }
+.site-login { height: 34px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px; color: var(--ink-700); }
+
+/* 新首屏 */
+.new-hero { display: grid; grid-template-columns: 1.08fr .92fr; gap: 34px; padding: 38px 34px 30px; align-items: center; position: relative; overflow: hidden; background:
+  radial-gradient(680px 300px at 88% 8%, color-mix(in srgb, var(--brand-100) 75%, transparent), transparent 70%),
+  radial-gradient(520px 280px at 0% 100%, color-mix(in srgb, var(--gold-100) 70%, transparent), transparent 70%); }
+.new-hero .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .14em; color: var(--brand-600); font-weight: 700; }
+.new-hero .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--gold-500); border-radius: 2px; }
+.new-hero h1 { margin: 12px 0 10px; font-size: 40px; line-height: 1.22; font-weight: 600; letter-spacing: .01em; }
+.new-hero h1 em { font-style: normal; color: var(--brand-600); }
+.new-hero .sub { margin: 0 0 20px; color: var(--ink-600); font-size: 13.5px; max-width: 430px; }
+
+.search-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: var(--shadow-2); }
+.search-tabs { display: flex; gap: 4px; padding: 2px 2px 6px; }
+.search-tabs button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: 12px; color: var(--ink-400); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+.search-tabs button.on { background: var(--brand-100); color: var(--brand-700); }
+html[data-theme="dark"] .search-tabs button.on { color: var(--brand-500); }
+.search-field { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 5px 5px 5px 14px; background: var(--surface-2); }
+.search-field input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--ink-900); font-size: 13.5px; padding: 9px 0; min-width: 0; }
+.search-field input::placeholder { color: var(--ink-400); }
+.search-go { height: 40px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--brand-700); color: #fff; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0 2px; }
+.quick-row span { font-size: 11.5px; color: var(--ink-500, var(--ink-600)); padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); cursor: default; }
+.entry-links { display: flex; gap: 18px; margin-top: 18px; font-size: 12.5px; color: var(--ink-600); flex-wrap: wrap; }
+.entry-links a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.entry-links a:hover { color: var(--brand-600); }
+.entry-links .ico { width: 24px; height: 24px; border-radius: 7px; background: var(--brand-100); color: var(--brand-700); display: grid; place-items: center; }
+html[data-theme="dark"] .entry-links .ico { color: var(--brand-500); }
+
+/* 右侧主视觉 */
+.hero-visual { position: relative; min-height: 300px; }
+.hero-photo { position: relative; border-radius: 20px; overflow: hidden; height: 290px; box-shadow: var(--shadow-2); border: 1px solid var(--line); background: linear-gradient(160deg, #BFE3D2 0%, #8ECBB4 38%, #4FA98B 100%); }
+html[data-theme="dark"] .hero-photo { background: linear-gradient(160deg, #15392C 0%, #0F4E3C 45%, #1E7E64 100%); }
+.hero-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.float-card { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; box-shadow: var(--shadow-2); display: flex; align-items: center; gap: 10px; }
+.float-card .fc-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-100); color: var(--brand-700); }
+.float-card b { display: block; font-family: var(--font-serif); font-size: 19px; line-height: 1.1; }
+.float-card small { color: var(--ink-400); font-size: 11px; }
+.float-card.f1 { left: -14px; bottom: 22px; }
+.float-card.f2 { right: -8px; top: 20px; }
+.float-card.f2 .fc-ico { background: var(--lake-100); color: var(--lake-700); }
+.tag-live { position: absolute; left: 14px; top: 14px; background: rgba(8,56,42,.72); color: #fff; font-size: 10.5px; padding: 4px 10px; border-radius: 999px; backdrop-filter: blur(6px); display: inline-flex; align-items: center; gap: 5px; }
+.tag-live i { width: 6px; height: 6px; border-radius: 50%; background: #6FE3B4; }
+
+/* KPI 条 */
+.kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 4px 34px 6px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 15px 17px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-1); }
+.kpi .ki { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); flex: 0 0 auto; }
+.kpi:nth-child(2) .ki { background: var(--lake-100); color: var(--lake-700); }
+.kpi:nth-child(3) .ki { background: var(--gold-100); color: var(--gold-600); }
+.kpi:nth-child(4) .ki { background: var(--brand-100); color: var(--brand-700); }
+.kpi b { display: block; font-family: var(--font-serif); font-size: 23px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi small { color: var(--ink-400); font-size: 11.5px; }
+
+/* 站点内容板块 */
+.site-section { padding: 26px 34px 4px; }
+.sec-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.sec-row h2 { margin: 0; font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+.sec-row h2::before { content: ""; width: 4px; height: 18px; border-radius: 3px; background: var(--gold-500); }
+.sec-row p { margin: 4px 0 0 13px; font-size: 12px; color: var(--ink-400); }
+.sec-row .more { font-size: 12px; color: var(--brand-600); font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.filter-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.filter-chips span { padding: 5px 13px; border-radius: 999px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-600); }
+.filter-chips span.on { background: var(--brand-700); border-color: var(--brand-700); color: #fff; font-weight: 600; }
+
+.bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.bcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-1); transition: transform .2s ease, box-shadow .2s ease; }
+.bcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.bcard .cover-art { position: relative; height: 150px; overflow: hidden; }
+.bcard .cover-art svg { width: 100%; height: 100%; display: block; }
+.bcard .region { position: absolute; left: 12px; top: 12px; background: rgba(8,56,42,.72); color: #fff; font-size: 10.5px; padding: 3px 9px; border-radius: 999px; backdrop-filter: blur(6px); }
+.bcard .body { padding: 14px 16px 16px; }
+.bcard h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+.bcard .addr { margin: 0 0 12px; font-size: 11.5px; color: var(--ink-400); }
+.bcard .stats { display: flex; gap: 0; border-top: 1px solid var(--line-soft); padding-top: 11px; }
+.bcard .stats div { flex: 1; }
+.bcard .stats div + div { border-left: 1px solid var(--line-soft); padding-left: 12px; }
+.bcard .stats b { display: block; font-family: var(--font-serif); font-size: 18px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.bcard .stats small { font-size: 10.5px; color: var(--ink-400); }
+.bcard .open { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--brand-600); font-weight: 600; }
+
+.ccompany-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ccard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; display: flex; gap: 10px; align-items: flex-start; }
+.ccard .avatar { width: 36px; height: 36px; border-radius: 10px; background: var(--brand-100); color: var(--brand-700); font-weight: 700; font-size: 13px; display: grid; place-items: center; flex: 0 0 auto; }
+html[data-theme="dark"] .ccard .avatar { color: var(--brand-500); }
+.ccard h4 { margin: 0 0 3px; font-size: 12.5px; font-weight: 700; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.ccard p { margin: 0 0 6px; font-size: 11px; color: var(--ink-400); }
+.ccard .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.ccard .tags i { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line-soft); color: var(--ink-600); }
+
+.cta-band { margin: 26px 34px 30px; border-radius: 18px; padding: 22px 26px; background: linear-gradient(120deg, var(--brand-800), var(--brand-600)); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 20px; position: relative; overflow: hidden; }
+.cta-band::after { content: ""; position: absolute; right: -60px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,.10); }
+.cta-band h3 { margin: 0 0 4px; font-size: 19px; font-family: var(--font-serif); font-weight: 600; }
+.cta-band p { margin: 0; font-size: 12px; opacity: .82; }
+.cta-band button { position: relative; z-index: 1; height: 40px; padding: 0 20px; border-radius: 10px; border: 0; background: #fff; color: var(--brand-700); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.site-footer { display: flex; align-items: center; justify-content: space-between; padding: 18px 34px 22px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-400); }
+
+/* ============ 楼栋详情 + 企业名录（双栏） ============ */
+.split-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 18px; align-items: start; }
+.submock { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-1); }
+.submock .sm-bar { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--line-soft); font-size: 11px; letter-spacing: .1em; color: var(--ink-400); font-weight: 700; background: var(--surface-2); }
+.detail-hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: 0; }
+.detail-hero .dphoto { min-height: 190px; position: relative; overflow: hidden; }
+.detail-hero .dphoto svg { width: 100%; height: 100%; display: block; position: absolute; inset: 0; }
+.detail-hero .dinfo { padding: 18px 20px; }
+.detail-hero .dinfo .kicker { font-size: 11px; color: var(--brand-600); font-weight: 700; letter-spacing: .06em; }
+.detail-hero .dinfo h3 { margin: 6px 0 4px; font-size: 21px; font-weight: 600; }
+.detail-hero .dinfo .addr { font-size: 11.5px; color: var(--ink-400); margin-bottom: 12px; }
+.detail-hero .dinfo .dstats { display: flex; gap: 18px; margin-bottom: 14px; }
+.detail-hero .dinfo .dstats b { font-family: var(--font-serif); font-size: 20px; display: block; line-height: 1.1; }
+.detail-hero .dinfo .dstats small { font-size: 10.5px; color: var(--ink-400); }
+.detail-body { padding: 16px 20px 20px; }
+.tabs-line { display: flex; gap: 6px; margin-bottom: 14px; }
+.tabs-line span { padding: 6px 13px; border-radius: 999px; font-size: 12px; color: var(--ink-600); background: var(--surface-2); border: 1px solid var(--line-soft); }
+.tabs-line span.on { background: var(--brand-700); color: #fff; border-color: var(--brand-700); font-weight: 600; }
+.floor-list { display: grid; gap: 8px; }
+.floor-row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--line-soft); border-radius: 11px; background: var(--surface-2); }
+.floor-row .fno { width: 34px; font-family: var(--font-serif); font-weight: 700; font-size: 13px; }
+.floor-row .cells { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.floor-row .cells i { font-style: normal; font-size: 10.5px; padding: 4px 8px; border-radius: 7px; background: var(--brand-100); color: var(--brand-700); }
+.floor-row .cells i.vacant { background: var(--ok-bg); color: var(--ok); border: 1px dashed color-mix(in srgb, var(--ok) 40%, transparent); }
+.floor-row .cells i.reserved { background: var(--warn-bg); color: var(--warn); }
+
+/* 企业名录 */
+.dir-body { padding: 16px 18px 18px; }
+.dir-search { display: flex; gap: 8px; margin-bottom: 12px; }
+.dir-search .inp { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: flex; align-items: center; padding: 0 12px; gap: 7px; color: var(--ink-400); font-size: 12px; }
+.dir-search button { height: 38px; padding: 0 15px; border-radius: 10px; border: 0; background: var(--brand-700); color: #fff; font-size: 12.5px; font-weight: 600; }
+.dir-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--ink-400); margin-bottom: 10px; }
+.dir-meta b { color: var(--ink-900); }
+.dir-list { display: grid; gap: 8px; }
+.dir-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface); }
+.dir-item .avatar { width: 34px; height: 34px; border-radius: 9px; background: var(--brand-100); color: var(--brand-700); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: 0 0 auto; }
+html[data-theme="dark"] .dir-item .avatar { color: var(--brand-500); }
+.dir-item .info { flex: 1; min-width: 0; }
+.dir-item h4 { margin: 0; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dir-item p { margin: 1px 0 0; font-size: 10.5px; color: var(--ink-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dir-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 11.5px; color: var(--ink-400); }
+.dir-pager .pg { display: flex; gap: 5px; }
+.dir-pager .pg span { min-width: 28px; height: 28px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; font-size: 11.5px; color: var(--ink-600); }
+.dir-pager .pg span.on { background: var(--brand-700); border-color: var(--brand-700); color: #fff; font-weight: 600; }
+
+/* ============ 手机示意 ============ */
+.mobile-grid { display: grid; grid-template-columns: 340px 1fr; gap: 28px; align-items: center; }
+.phone { width: 320px; border-radius: 34px; padding: 10px; background: #10201A; box-shadow: var(--shadow-2); border: 1px solid rgba(255,255,255,.08); margin: 0 auto; }
+.phone-screen { border-radius: 26px; overflow: hidden; background: var(--canvas); color: var(--ink-900); position: relative; }
+.phone-notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 82px; height: 20px; border-radius: 999px; background: #10201A; z-index: 5; }
+.ph-status { display: flex; justify-content: space-between; padding: 10px 18px 4px; font-size: 10px; font-weight: 600; color: var(--ink-700); }
+.ph-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 10px; }
+.ph-nav b { font-size: 15px; font-weight: 700; }
+.ph-nav .ph-actions { display: flex; gap: 10px; font-size: 11px; color: var(--ink-600); }
+.ph-hero { margin: 0 12px; border-radius: 18px; padding: 18px 16px 16px; position: relative; overflow: hidden; color: #fff; background: linear-gradient(150deg, var(--brand-800), var(--brand-600)); }
+.ph-hero::after { content: ""; position: absolute; right: -40px; top: -50px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.ph-hero .ph-eye { font-size: 9px; letter-spacing: .14em; opacity: .75; font-weight: 700; }
+.ph-hero h3 { margin: 7px 0 6px; font-size: 21px; line-height: 1.28; font-weight: 600; }
+.ph-hero h3 em { font-style: normal; color: #F2D9A4; }
+.ph-hero p { margin: 0 0 13px; font-size: 10.5px; opacity: .8; }
+.ph-search { position: relative; z-index: 1; background: rgba(255,255,255,.96); border-radius: 12px; padding: 4px; display: flex; align-items: center; gap: 4px; }
+.ph-search span { flex: 1; font-size: 11px; color: #70857B; padding: 7px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-search i { width: 30px; height: 30px; border-radius: 9px; background: var(--brand-700); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 14px; }
+.ph-quick { display: flex; gap: 5px; margin-top: 9px; position: relative; z-index: 1; }
+.ph-quick span { font-size: 9px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.18); }
+.ph-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px 12px 0; }
+.ph-kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; display: flex; align-items: center; gap: 8px; }
+.ph-kpi b { font-family: var(--font-serif); font-size: 17px; display: block; line-height: 1.1; }
+.ph-kpi small { font-size: 9.5px; color: var(--ink-400); }
+.ph-kpi .pki { width: 28px; height: 28px; border-radius: 8px; background: var(--brand-100); color: var(--brand-700); display: grid; place-items: center; flex: 0 0 auto; }
+.ph-sec { padding: 14px 12px 0; }
+.ph-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ph-sec-head b { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.ph-sec-head b::before { content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--gold-500); }
+.ph-sec-head span { font-size: 10px; color: var(--brand-600); font-weight: 600; }
+.ph-card { display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 9px; margin-bottom: 7px; }
+.ph-card .pc-img { width: 82px; height: 70px; border-radius: 10px; overflow: hidden; flex: 0 0 auto; position: relative; }
+.ph-card .pc-img svg { width: 100%; height: 100%; display: block; }
+.ph-card .pc-body { flex: 1; min-width: 0; }
+.ph-card h4 { margin: 1px 0 2px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-card p { margin: 0 0 6px; font-size: 9.5px; color: var(--ink-400); }
+.ph-card .pc-stats { display: flex; gap: 10px; font-size: 9.5px; color: var(--ink-600); }
+.ph-card .pc-stats b { font-family: var(--font-serif); font-size: 12px; }
+.ph-tabbar { display: flex; justify-content: space-around; align-items: center; padding: 8px 8px 12px; margin-top: 10px; background: var(--surface); border-top: 1px solid var(--line-soft); }
+.ph-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: var(--ink-400); padding: 4px 14px; border-radius: 10px; }
+.ph-tab.on { color: var(--brand-700); background: var(--brand-50); font-weight: 700; }
+.mobile-notes { display: grid; gap: 12px; }
+.mobile-notes .note { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 15px 17px; }
+.mobile-notes .note b { display: flex; align-items: center; gap: 7px; font-size: 13.5px; margin-bottom: 5px; }
+.mobile-notes .note p { margin: 0; font-size: 12.5px; color: var(--ink-600); line-height: 1.65; }
+.mobile-notes .num { width: 20px; height: 20px; border-radius: 6px; background: var(--brand-100); color: var(--brand-700); display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: 0 0 auto; }
+html[data-theme="dark"] .mobile-notes .num { color: var(--brand-500); }
+
+/* ============ 后台示意 ============ */
+.admin-mock { display: grid; grid-template-columns: 196px 1fr; background: var(--surface); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow-2); min-height: 420px; }
+.ad-side { background: linear-gradient(180deg, var(--brand-900), var(--brand-800)); color: #fff; padding: 16px 12px; display: flex; flex-direction: column; }
+.ad-brand { display: flex; align-items: center; gap: 8px; padding: 2px 6px 16px; font-size: 12.5px; font-weight: 700; }
+.ad-brand .logo { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+.ad-group { font-size: 9.5px; letter-spacing: .12em; opacity: .5; padding: 4px 10px 6px; }
+.ad-nav { display: grid; gap: 3px; }
+.ad-nav a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; font-size: 12px; color: rgba(255,255,255,.78); }
+.ad-nav a.on { background: rgba(255,255,255,.14); color: #fff; font-weight: 600; }
+.ad-user { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: 10.5px; color: rgba(255,255,255,.72); }
+.ad-user b { display: block; font-size: 11.5px; color: #fff; }
+.ad-main { padding: 18px 22px 22px; background: var(--canvas); }
+.ad-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.ad-topbar h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.ad-topbar .connected { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--ok); font-weight: 600; }
+.ad-topbar .connected i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.ad-actions { display: flex; gap: 8px; align-items: center; }
+.ad-actions .ad-btn { height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); font-size: 11.5px; color: var(--ink-700); font-weight: 600; }
+.ad-actions .ad-btn.pri { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
+.ad-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.ad-kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.ad-kpi small { font-size: 10.5px; color: var(--ink-400); display: flex; align-items: center; justify-content: space-between; }
+.ad-kpi b { display: block; margin-top: 5px; font-family: var(--font-serif); font-size: 23px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ad-kpi em { font-style: normal; font-size: 10px; color: var(--ok); background: var(--ok-bg); padding: 1px 6px; border-radius: 999px; }
+.ad-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.ad-card-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
+.ad-card-head b { font-size: 12.5px; }
+.ad-card-head span { font-size: 11px; color: var(--ink-400); }
+.ad-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.ad-table th { text-align: left; font-weight: 600; color: var(--ink-400); font-size: 10.5px; padding: 9px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line-soft); }
+.ad-table td { padding: 10px 14px; border-bottom: 1px solid var(--line-soft); color: var(--ink-700); }
+.ad-table tr:last-child td { border-bottom: 0; }
+.ad-table td b { color: var(--ink-900); }
+.ad-table .op { color: var(--brand-600); font-weight: 600; }
+
+/* 响应式 */
+@media (max-width: 980px) {
+  .diag-grid, .tok-cols, .split-grid, .mobile-grid { grid-template-columns: 1fr; }
+  .swatches { grid-template-columns: repeat(3, 1fr); }
+  .new-hero { grid-template-columns: 1fr; }
+  .bgrid { grid-template-columns: 1fr 1fr; }
+  .ccompany-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-strip { grid-template-columns: 1fr 1fr; }
+  .admin-mock { grid-template-columns: 1fr; }
+  .ad-side { display: none; }
+  .cover { margin: 16px; padding: 34px 26px; }
+  .cover h1 { font-size: 30px; }
+  .site-nav, .new-hero, .site-section, .kpi-strip, .cta-band, .site-footer { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 640px) {
+  .bgrid, .ccompany-grid { grid-template-columns: 1fr; }
+  .float-card { display: none; }
+  .site-links { display: none; }
+  .detail-hero { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 方案页头 ================= -->
+<header class="prop-header">
+  <div class="prop-brand">
+    <span class="mark">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6Z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></svg>
+    </span>
+    松山湖产业空间 <small>DG PARK · UI REDESIGN v1.0</small>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+    <span id="themeLabel">预览深色模式</span>
+  </button>
+</header>
+
+<!-- ================= 封面 ================= -->
+<section class="cover">
+  <div class="eyebrow">UI DESIGN PROPOSAL · 2026.12</div>
+  <h1>湖光 · 松影<br><em>更清透、更聚焦、更专业</em>的园区招商门户</h1>
+  <p>保留「墨绿 · 米白 · 宋体」的园区官方气质，但把视觉重心从“装饰性的深绿大块”转向“真实的楼宇、企业与数据”，让第一次访问的企业老板 5 秒内知道：这里有什么楼、有多少企业、下一步点哪里。</p>
+  <div class="tags">
+    <span>信息层级重构</span><span>数据优先</span><span>统一 AI 入口</span><span>楼栋卡片 3 列网格</span><span>后台去重减压</span><span>WCAG AA</span><span>深色模式令牌</span>
+  </div>
+</section>
+
+<div class="wrap">
+
+<!-- ================= 00 诊断 ================= -->
+<section class="section">
+  <div class="sec-head">
+    <div><div class="no">00 / DIAGNOSIS</div><h2>现有界面诊断</h2></div>
+    <p>基于 dgpark.cn 桌面端 1440px 与移动端 390px 实机截图评审</p>
+  </div>
+  <div class="diag-grid">
+    <div class="panel diag-card keep">
+      <h3>保留的优点 <span class="dot-tag">DNA</span></h3>
+      <ul>
+        <li>墨绿 + 米白 + 赭金的“园区官方风”辨识度强，信任感好</li>
+        <li>宋体标题有文化气质，与外向型招商场景契合</li>
+        <li>前后台视觉一致，卡片、按钮、标签体系已经成形</li>
+        <li>移动端 390px 无横向溢出，底部导航可用</li>
+      </ul>
+    </div>
+    <div class="panel diag-card prob">
+      <h3>主要问题 <span class="dot-tag">PAIN</span></h3>
+      <ul>
+        <li>首屏深绿大色块 + 4 个等高入口，视觉噪音大，主次不分</li>
+        <li>数据为 0 时（写字楼 0 / 厂房 0 / 0.00 万㎡）整块变“空”，显得产品没内容</li>
+        <li>AI 找房卡片体量最大，抢了核心业务“楼栋导览”的视觉焦点</li>
+        <li>企业名录只显示 1000 / 3441 家，楼栋企业数被低估（数据层问题先修）</li>
+        <li>移动端楼栋卡单张接近一屏，浏览效率低；返回入口重复</li>
+        <li>后台顶部绿色档案卡占 240px，每个页面都重复身份信息</li>
+      </ul>
+    </div>
+    <div class="panel diag-card">
+      <h3>新方案关键词 <span class="dot-tag">NEW</span></h3>
+      <ul>
+        <li><b>呼吸感</b>：白色 / 雾绿画布，深绿只做点缀与文字</li>
+        <li><b>数据前置</b>：真实楼宇、企业、空置数字直接站在首屏</li>
+        <li><b>一个入口</b>：找房源 + AI 找房合并为一条搜索栏</li>
+        <li><b>卡片说话</b>：楼栋用实景图 + 3 个关键数字，3 列网格</li>
+        <li><b>低噪后台</b>：压缩头部、KPI 卡片化、表格化</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 设计令牌 ================= -->
+<section class="section">
+  <div class="sec-head">
+    <div><div class="no">01 / DESIGN TOKENS</div><h2>视觉系统升级</h2></div>
+    <p>在现有品牌色基础上提亮 + 增加湖光蓝辅助色；圆角更大、阴影更轻、字阶更清晰</p>
+  </div>
+  <div class="panel">
+    <div class="sub-title">Color · 色板</div>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#08382A"></div><div class="meta"><b>松墨 900</b><small>#08382A · 深色底</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#0B5C43"></div><div class="meta"><b>松湖青 700</b><small>#0B5C43 · 主按钮</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#0F7A58"></div><div class="meta"><b>松湖青 600</b><small>#0F7A58 · 悬停/强调</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#E4F4EC"></div><div class="meta"><b>松雾 100</b><small>#E4F4EC · 浅底</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#0E7490"></div><div class="meta"><b>湖光蓝 600</b><small>#0E7490 · AI/信息</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#C9953C"></div><div class="meta"><b>暖阳金 500</b><small>#C9953C · 点缀</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#F6F8F5;border-bottom:1px solid #E1EAE3"></div><div class="meta"><b>雾白画布</b><small>#F6F8F5 · 页面底</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid #E1EAE3"></div><div class="meta"><b>纯白卡片</b><small>#FFFFFF · 承载内容</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#12251C"></div><div class="meta"><b>墨色 900</b><small>#12251C · 正文</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#45594F"></div><div class="meta"><b>次级文字</b><small>#45594F · 说明</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#70857B"></div><div class="meta"><b>弱文字</b><small>#70857B · 辅助</small></div></div>
+      <div class="swatch"><div class="chip" style="background:#E1EAE3"></div><div class="meta"><b>描边线</b><small>#E1EAE3 · 1px</small></div></div>
+    </div>
+
+    <div class="tok-cols" style="margin-top:28px">
+      <div>
+        <div class="sub-title">Typography · 字阶</div>
+        <div class="type-row"><span class="lbl">Display / 宋体 40</span><span class="serif" style="font-size:34px;font-weight:600;line-height:1.2">找到适合企业的下一处空间</span></div>
+        <div class="type-row"><span class="lbl">H2 / 黑体 22</span><span style="font-size:21px;font-weight:600">楼栋导览</span></div>
+        <div class="type-row"><span class="lbl">数字 / 宋体 23</span><span class="serif" style="font-size:23px;font-weight:600;font-variant-numeric:tabular-nums">3,441 家入驻企业</span></div>
+        <div class="type-row"><span class="lbl">正文 / 14</span><span style="font-size:14px;color:var(--ink-700)">写字楼、厂房与研发空间，按面积、租金和交付条件筛选。</span></div>
+        <div class="type-row"><span class="lbl">说明 / 12</span><span style="font-size:12px;color:var(--ink-400)">数据来自公开工商信息 · 最后更新 2026-12-15</span></div>
+        <div class="type-row"><span class="lbl">间距 / 圆角</span><span style="font-size:12.5px;color:var(--ink-600)">间距 4 / 8 / 12 / 16 / 24 / 32 / 48 · 卡片圆角 16 · 输入框 12 · 胶囊 999</span></div>
+      </div>
+      <div>
+        <div class="sub-title">Components · 组件</div>
+        <div class="comp-row">
+          <button class="ui-btn pri">开始找房
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <button class="ui-btn ghost">刷新数据</button>
+          <button class="ui-btn soft">管理空置单元</button>
+          <button class="ui-btn lake">✨ AI 找房</button>
+        </div>
+        <div class="comp-row">
+          <span class="ui-chip on">全部 14 栋</span><span class="ui-chip">松山湖北部</span><span class="ui-chip">松山湖中部</span><span class="ui-chip">大朗</span>
+        </div>
+        <div class="comp-row">
+          <span class="ui-badge ok">● 已发布</span><span class="ui-badge warn">预留</span><span class="ui-badge dgr">回收站</span><span class="ui-badge info">AI 找房</span><span class="ui-badge gold">招商中</span>
+        </div>
+        <div class="sub-title" style="margin-top:20px">Loading · 骨架屏（替代“正在读取…”）</div>
+        <div style="display:grid;gap:8px">
+          <div class="skel" style="width:46%;height:16px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div style="border:1px solid var(--line);border-radius:12px;padding:8px"><div class="skel" style="height:64px;border-radius:8px;margin-bottom:8px"></div><div class="skel" style="width:70%;margin-bottom:6px"></div><div class="skel" style="width:45%"></div></div>
+            <div style="border:1px solid var(--line);border-radius:12px;padding:8px"><div class="skel" style="height:64px;border-radius:8px;margin-bottom:8px"></div><div class="skel" style="width:60%;margin-bottom:6px"></div><div class="skel" style="width:50%"></div></div>
+            <div style="border:1px solid var(--line);border-radius:12px;padding:8px"><div class="skel" style="height:64px;border-radius:8px;margin-bottom:8px"></div><div class="skel" style="width:75%;margin-bottom:6px"></div><div class="skel" style="width:40%"></div></div>
+          </div>
+        </div>
+        <div class="sub-title" style="margin-top:20px">Empty · 空状态</div>
+        <div style="border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--ink-400);font-size:12px">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" style="margin-bottom:4px;color:var(--brand-500)"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+          <div style="color:var(--ink-600);font-weight:600;margin-bottom:2px">暂无在租房源</div>
+          <div>房源正在整理中，可先看看楼栋导览，或让招商顾问帮你找</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 桌面首页 ================= -->
+<section class="section">
+  <div class="sec-head">
+    <div><div class="no">02 / HOME · DESKTOP</div><h2>新首页：把“楼”和“数据”放到主角位</h2></div>
+    <p>1440px 桌面端示意 · 4 个深绿入口块 → 一个搜索框 + 一排数据 + 3 列楼栋卡片</p>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">🔒 www.dgpark.cn</div></div>
+    <div class="site">
+      <nav class="site-nav">
+        <div class="brand">
+          <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6Z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></svg></span>
+          松山湖产业空间 <small>DG PARK</small>
+        </div>
+        <div class="site-links">
+          <a class="on" href="#home">找房源</a><a href="#home">产业资源</a><a href="#home">入驻企业</a><a href="#home">留言咨询</a><a href="#home">我的</a>
+        </div>
+        <button class="site-login">登录</button>
+      </nav>
+
+      <div class="new-hero">
+        <div>
+          <span class="eyebrow">东莞 · 松山湖 / 企业空间与产业资源</span>
+          <h1 class="serif">找到适合企业的<br><em>下一处空间</em></h1>
+          <p class="sub">写字楼、厂房与研发空间，按面积、租金和交付条件筛选；也可直接告诉 AI 你的需求。</p>
+          <div class="search-card">
+            <div class="search-tabs">
+              <button class="on" type="button">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>找房源
+              </button>
+              <button type="button">✨ AI 找房</button>
+            </div>
+            <div class="search-field">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#70857B" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+              <input value="" placeholder="输入面积、预算或需求，例如：3000㎡ 厂房">
+              <button class="search-go" type="button">开始找房 →</button>
+            </div>
+            <div class="quick-row"><span>写字楼 200–500㎡</span><span>厂房 3000㎡以上</span><span>月租 1 万以内</span><span>精装带家具</span></div>
+          </div>
+          <div class="entry-links">
+            <a href="#home"><span class="ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/></svg></span>写字楼</a>
+            <a href="#home"><span class="ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V9l6 3V7l6 3V5l6 4v12z"/></svg></span>厂房</a>
+            <a href="#home"><span class="ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>产业资源</a>
+            <a href="#home"><span class="ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-2v18M12 8h8v13"/></svg></span>入驻企业 3,441 家</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-photo">
+            <svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF7F1"/><stop offset=".55" stop-color="#CFEDE0"/><stop offset="1" stop-color="#7CC4AB"/></linearGradient>
+                <linearGradient id="bldg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16543F"/><stop offset="1" stop-color="#0B3528"/></linearGradient>
+                <linearGradient id="lake" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2E8E75"/><stop offset="1" stop-color="#66BDA1"/></linearGradient>
+              </defs>
+              <rect width="520" height="300" fill="url(#sky)"/>
+              <circle cx="405" cy="66" r="30" fill="#F7E4B8" opacity=".9"/>
+              <path d="M0 208 C90 180 170 196 250 186 C340 174 420 190 520 170 L520 300 L0 300Z" fill="url(#lake)" opacity=".85"/>
+              <g fill="url(#bldg)">
+                <rect x="70" y="112" width="58" height="116" rx="4"/><rect x="138" y="86" width="72" height="142" rx="4"/><rect x="220" y="124" width="48" height="104" rx="4"/><rect x="278" y="98" width="66" height="130" rx="4"/><rect x="354" y="134" width="52" height="94" rx="4"/><rect x="416" y="110" width="58" height="118" rx="4"/>
+              </g>
+              <g fill="#F7E4B8" opacity=".75">
+                <rect x="80" y="126" width="8" height="8"/><rect x="96" y="126" width="8" height="8"/><rect x="80" y="142" width="8" height="8"/><rect x="96" y="142" width="8" height="8"/><rect x="150" y="100" width="9" height="9"/><rect x="168" y="100" width="9" height="9"/><rect x="186" y="100" width="9" height="9"/><rect x="150" y="118" width="9" height="9"/><rect x="186" y="118" width="9" height="9"/><rect x="292" y="114" width="9" height="9"/><rect x="310" y="114" width="9" height="9"/><rect x="328" y="114" width="9" height="9"/><rect x="292" y="132" width="9" height="9"/><rect x="328" y="132" width="9" height="9"/><rect x="430" y="126" width="8" height="8"/><rect x="446" y="126" width="8" height="8"/><rect x="430" y="142" width="8" height="8"/>
+              </g>
+              <g fill="#0B3528" opacity=".88">
+                <path d="M26 236 l14-34 14 34z"/><rect x="36" y="232" width="6" height="22"/>
+                <path d="M462 230 l16-40 16 40z"/><rect x="474" y="226" width="7" height="28"/>
+                <path d="M494 238 l11-26 11 26z"/><rect x="502" y="234" width="5" height="20"/>
+                <path d="M8 242 l10-24 10 24z"/><rect x="15" y="238" width="5" height="18"/>
+              </g>
+              <path d="M0 262 C120 248 240 268 360 254 C440 246 490 252 520 246 L520 300 L0 300Z" fill="#0B3528" opacity=".22"/>
+            </svg>
+            <span class="tag-live"><i></i>实时数据 · 12-15 更新</span>
+          </div>
+          <div class="float-card f1">
+            <span class="fc-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/></svg></span>
+            <div><b class="serif">14 栋</b><small>园区楼宇</small></div>
+          </div>
+          <div class="float-card f2">
+            <span class="fc-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-5-4.4-5.7"/></svg></span>
+            <div><b class="serif">3,441 家</b><small>入驻企业</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi"><span class="ki"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/></svg></span><div><b>14</b><small>园区楼宇</small></div></div>
+        <div class="kpi"><span class="ki"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-5-4.4-5.7"/></svg></span><div><b>3,441</b><small>家入驻企业</small></div></div>
+        <div class="kpi"><span class="ki"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>28</b><small>套空置办公室</small></div></div>
+        <div class="kpi"><span class="ki"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div><b>9</b><small>个覆盖片区 / 园区</small></div></div>
+      </div>
+
+      <div class="site-section">
+        <div class="sec-row">
+          <div><h2>楼栋导览</h2><p>点进一栋楼，看每层已入驻的企业和空置办公室</p></div>
+          <a class="more" href="#home">全部 14 栋 →</a>
+        </div>
+        <div class="filter-chips"><span class="on">全部</span><span>松山湖北部</span><span>松山湖中部</span><span>大朗</span><span>寮步</span><span>松山湖南部</span></div>
+        <div class="bgrid">
+          <div class="bcard">
+            <div class="cover-art">
+              <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE9F5"/><stop offset="1" stop-color="#7FB9D1"/></linearGradient></defs><rect width="400" height="170" fill="url(#a1)"/><g fill="#12483A"><rect x="30" y="52" width="64" height="118" rx="3"/><rect x="104" y="30" width="78" height="140" rx="3"/><rect x="194" y="64" width="56" height="106" rx="3"/><rect x="260" y="44" width="72" height="126" rx="3"/><rect x="340" y="74" width="44" height="96" rx="3"/></g><g fill="#EAF6F0" opacity=".6"><rect x="42" y="64" width="10" height="6"/><rect x="58" y="64" width="10" height="6"/><rect x="74" y="64" width="10" height="6"/><rect x="116" y="44" width="10" height="6"/><rect x="132" y="44" width="10" height="6"/><rect x="148" y="44" width="10" height="6"/><rect x="116" y="58" width="10" height="6"/><rect x="148" y="58" width="10" height="6"/><rect x="274" y="58" width="10" height="6"/><rect x="290" y="58" width="10" height="6"/><rect x="306" y="58" width="10" height="6"/></g><path d="M0 156 C90 146 210 160 400 148 L400 170 L0 170Z" fill="#0B3528" opacity=".25"/></svg>
+              <span class="region">松山湖北部</span>
+            </div>
+            <div class="body">
+              <h3>东莞市工业数字大厦</h3>
+              <p class="addr">9 层 · 科技四路19号</p>
+              <div class="stats"><div><b>131</b><small>家入驻企业</small></div><div><b>0</b><small>套空置</small></div><div><b>—</b><small>空置面积</small></div></div>
+              <div class="open"><span>查看楼层导览</span><span>→</span></div>
+            </div>
+          </div>
+          <div class="bcard">
+            <div class="cover-art">
+              <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4EBD9"/><stop offset="1" stop-color="#D9BE94"/></linearGradient></defs><rect width="400" height="170" fill="url(#a2)"/><g fill="#2B4036"><rect x="20" y="70" width="46" height="100" rx="3"/><rect x="76" y="40" width="70" height="130" rx="3"/><rect x="156" y="24" width="84" height="146" rx="3"/><rect x="250" y="58" width="60" height="112" rx="3"/><rect x="320" y="82" width="60" height="88" rx="3"/></g><g fill="#F6EFE0" opacity=".55"><rect x="90" y="54" width="9" height="6"/><rect x="106" y="54" width="9" height="6"/><rect x="122" y="54" width="9" height="6"/><rect x="170" y="38" width="10" height="6"/><rect x="188" y="38" width="10" height="6"/><rect x="206" y="38" width="10" height="6"/><rect x="170" y="52" width="10" height="6"/><rect x="206" y="52" width="10" height="6"/><rect x="264" y="72" width="9" height="6"/><rect x="280" y="72" width="9" height="6"/></g><g fill="#1F4D3B"><circle cx="36" cy="152" r="16"/><circle cx="66" cy="156" r="12"/><circle cx="356" cy="150" r="18"/></g></svg>
+              <span class="region">松山湖中部</span>
+            </div>
+            <div class="body">
+              <h3>宏远·新智汇</h3>
+              <p class="addr">松山湖中部 · 科技路</p>
+              <div class="stats"><div><b>580</b><small>家入驻企业</small></div><div><b>0</b><small>套空置</small></div><div><b>—</b><small>空置面积</small></div></div>
+              <div class="open"><span>查看楼层导览</span><span>→</span></div>
+            </div>
+          </div>
+          <div class="bcard">
+            <div class="cover-art">
+              <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4F1E4"/><stop offset="1" stop-color="#9CC7A8"/></linearGradient></defs><rect width="400" height="170" fill="url(#a3)"/><g fill="#0F4A38"><rect x="34" y="58" width="58" height="112" rx="3"/><rect x="104" y="34" width="72" height="136" rx="3"/><rect x="188" y="70" width="54" height="100" rx="3"/><rect x="254" y="48" width="66" height="122" rx="3"/><rect x="332" y="84" width="46" height="86" rx="3"/></g><g fill="#EAF6F0" opacity=".6"><rect x="120" y="48" width="9" height="6"/><rect x="136" y="48" width="9" height="6"/><rect x="152" y="48" width="9" height="6"/><rect x="120" y="62" width="9" height="6"/><rect x="152" y="62" width="9" height="6"/><rect x="268" y="62" width="9" height="6"/><rect x="284" y="62" width="9" height="6"/></g><path d="M0 156 C110 144 240 162 400 150 L400 170 L0 170Z" fill="#0B3528" opacity=".22"/></svg>
+              <span class="region">松山湖北部</span>
+            </div>
+            <div class="body">
+              <h3>林润智谷</h3>
+              <p class="addr">松山湖北部 · 研发五路</p>
+              <div class="stats"><div><b>475</b><small>家入驻企业</small></div><div><b>0</b><small>套空置</small></div><div><b>—</b><small>空置面积</small></div></div>
+              <div class="open"><span>查看楼层导览</span><span>→</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-section">
+        <div class="sec-row">
+          <div><h2>入驻企业</h2><p>来自公开工商信息，支持按片区、行业、规模筛选</p></div>
+          <a class="more" href="#home">查看全部 3,441 家 →</a>
+        </div>
+        <div class="ccompany-grid">
+          <div class="ccard"><span class="avatar">创芯</span><div><h4>东莞市创芯微电子科技有限公司</h4><p>批发业 · 工业数字大厦 13F</p><div class="tags"><i>2016 年成立</i><i>10–50 人</i></div></div></div>
+          <div class="ccard"><span class="avatar">中泰</span><div><h4>东莞中泰芯科技有限公司</h4><p>科技推广 · 工业数字大厦 9F</p><div class="tags"><i>2019 年成立</i><i>10 人以内</i></div></div></div>
+          <div class="ccard"><span class="avatar">易立</span><div><h4>上海易立德信息技术股份有限公司东莞分公司</h4><p>软件信息 · 工业数字大厦 8F</p><div class="tags"><i>分公司</i><i>100–500 人</i></div></div></div>
+          <div class="ccard"><span class="avatar">新宝</span><div><h4>东莞市新宝顺汽车销售有限公司</h4><p>零售业 · 松山湖北部</p><div class="tags"><i>2025 年成立</i><i>10 人以内</i></div></div></div>
+        </div>
+      </div>
+
+      <div class="cta-band">
+        <div><h3 class="serif">需要政策申报、工商注册或融资对接？</h3><p>留下需求，招商顾问 1 个工作日内联系你，所有服务免费咨询。</p></div>
+        <button type="button">联系招商顾问 →</button>
+      </div>
+      <div class="site-footer"><span>© 2026 松山湖产业空间 · dgpark.cn</span><span>园区直租 · 免佣看房 · 工商注册 · 高新申报 · 股权融资 · 法律咨询</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 楼栋详情 + 企业名录 ================= -->
+<section class="section">
+  <div class="sec-head">
+    <div><div class="no">03 / DETAIL &amp; DIRECTORY</div><h2>楼栋详情与企业名录</h2></div>
+    <p>移动优先的详情页 + 服务端分页的企业库：先解决“看全、看准”，再谈美观</p>
+  </div>
+  <div class="split-grid">
+    <div class="submock">
+      <div class="sm-bar"><span>楼栋详情 · 新布局</span><span>www.dgpark.cn/experience/</span></div>
+      <div class="detail-hero">
+        <div class="dphoto">
+          <svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE9F5"/><stop offset="1" stop-color="#7FB9D1"/></linearGradient></defs><rect width="300" height="220" fill="url(#d1)"/><g fill="#12483A"><rect x="20" y="70" width="52" height="150" rx="3"/><rect x="82" y="42" width="66" height="178" rx="3"/><rect x="158" y="84" width="48" height="136" rx="3"/><rect x="216" y="58" width="64" height="162" rx="3"/></g><g fill="#EAF6F0" opacity=".65"><rect x="94" y="58" width="9" height="6"/><rect x="112" y="58" width="9" height="6"/><rect x="130" y="58" width="9" height="6"/><rect x="94" y="74" width="9" height="6"/><rect x="130" y="74" width="9" height="6"/><rect x="228" y="74" width="9" height="6"/><rect x="246" y="74" width="9" height="6"/></g><path d="M0 204 C80 192 200 210 300 196 L300 220 L0 220Z" fill="#0B3528" opacity=".25"/></svg>
+        </div>
+        <div class="dinfo">
+          <span class="kicker">松山湖北部 · 9 层</span>
+          <h3>东莞市工业数字大厦</h3>
+          <div class="addr">科技四路19号 · 东莞市工信局与松山湖管委会主导建设</div>
+          <div class="dstats">
+            <div><b>131</b><small>家入驻企业</small></div>
+            <div><b>0</b><small>套空置</small></div>
+            <div><b>—</b><small>空置面积</small></div>
+          </div>
+          <button class="ui-btn pri" style="height:36px;font-size:12.5px">咨询这栋楼</button>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="tabs-line"><span class="on">楼层导览</span><span>入驻企业 131</span><span>空置 0</span><span>楼宇介绍</span></div>
+        <div class="floor-list">
+          <div class="floor-row"><span class="fno">13F</span><div class="cells"><i>1301 创芯微电子</i><i class="vacant">1302 空置 · 180㎡</i></div></div>
+          <div class="floor-row"><span class="fno">12F</span><div class="cells"><i>1201 某科技</i><i>1202 某软件</i><i class="reserved">1203 预留</i></div></div>
+          <div class="floor-row"><span class="fno">9F</span><div class="cells"><i>901 中泰芯科技</i><i>902 中泰松光投资</i></div></div>
+          <div class="floor-row"><span class="fno">8F</span><div class="cells"><i>805 易立德信息</i><i class="vacant">806 空置 · 260㎡</i></div></div>
+        </div>
+        <p style="margin:12px 0 0;font-size:11px;color:var(--ink-400)">● 入驻企业　● 空置　● 预留　· 悬停或点击格子查看面积、租金与联系方式</p>
+      </div>
+    </div>
+
+    <div class="submock">
+      <div class="sm-bar"><span>入驻企业名录 · 服务端分页</span><span>共 3,441 家</span></div>
+      <div class="dir-body">
+        <div class="dir-search">
+          <div class="inp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>搜索企业名称、行业、地址</div>
+          <button type="button">搜索</button>
+        </div>
+        <div class="filter-chips" style="margin-bottom:10px"><span class="on">全部片区</span><span>松山湖北部</span><span>松山湖中部</span><span>大朗</span><span>寮步</span><span>更多 ▾</span></div>
+        <div class="dir-meta"><span>共找到 <b>3,441</b> 家企业，当前显示第 <b>1–20</b> 家</span><span>按名称排序 ▾</span></div>
+        <div class="dir-list">
+          <div class="dir-item"><span class="avatar">贝尔</span><div class="info"><h4>（香港）贝尔体育用品（亚洲）有限公司东莞代表处</h4><p>批发业 · 中电松山湖产业园 8F · 2014 年成立 · 10 人以内</p></div><span class="ui-badge info">港澳台</span></div>
+          <div class="dir-item"><span class="avatar">一六</span><div class="info"><h4>一六八机动车鉴定评估（东莞）有限公司</h4><p>专业技术服务 · 中科·创新广场 13F · 2025 年成立 · 10 人以内</p></div><span class="ui-badge ok">在营</span></div>
+          <div class="dir-item"><span class="avatar">一胜</span><div class="info"><h4>一胜百科技（广东）有限公司</h4><p>科技推广 · 宝豪科技大厦 4F · 2019 年成立 · 50–100 人</p></div><span class="ui-badge gold">高新企业</span></div>
+          <div class="dir-item"><span class="avatar">万宝</span><div class="info"><h4>万宝盛华人力资源（中国）有限公司东莞分公司</h4><p>商务服务 · 宏远·新智汇 2F · 2022 年成立 · 100–500 人</p></div><span class="ui-badge info">分公司</span></div>
+          <div class="dir-item"><span class="avatar">万龙</span><div class="info"><h4>万龙物业服务（广东）有限公司</h4><p>房地产业 · 光大We谷A区 7F · 2023 年成立</p></div><span class="ui-badge ok">在营</span></div>
+        </div>
+        <div class="dir-pager">
+          <span>第 1 / 173 页</span>
+          <div class="pg"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>…</span><span>›</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 手机端 ================= -->
+<section class="section">
+  <div class="sec-head">
+    <div><div class="no">04 / MOBILE</div><h2>手机端：首屏更短、信息更密、动作更明确</h2></div>
+    <p>390px 宽 · 深绿 hero 压缩为一张轻盈卡片，楼栋卡片改为图文横排，一屏可看 2–3 栋</p>
+  </div>
+  <div class="mobile-grid">
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+        <div class="ph-status"><span>10:17</span><span>●●● 5G ▮▮▮</span></div>
+        <div class="ph-nav"><b>松山湖产业空间</b><div class="ph-actions"><span>分享</span><span>片区</span></div></div>
+        <div class="ph-hero">
+          <div class="ph-eye">东莞 · 松山湖 / 企业空间</div>
+          <h3 class="serif">找到适合企业的<br><em>下一处空间</em></h3>
+          <p>写字楼 · 厂房 · 研发空间，14 栋楼宇 · 3,441 家企业</p>
+          <div class="ph-search"><span>搜面积、预算或楼栋…</span><i>→</i></div>
+          <div class="ph-quick"><span>写字楼 200–500㎡</span><span>厂房 3000㎡+</span><span>AI 找房</span></div>
+        </div>
+        <div class="ph-kpis">
+          <div class="ph-kpi"><span class="pki"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/></svg></span><div><b>14</b><small>栋园区楼宇</small></div></div>
+          <div class="ph-kpi"><span class="pki" style="background:var(--lake-100);color:var(--lake-700)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6"/></svg></span><div><b>3,441</b><small>家入驻企业</small></div></div>
+          <div class="ph-kpi"><span class="pki" style="background:var(--gold-100);color:var(--gold-600)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>28</b><small>套空置办公室</small></div></div>
+          <div class="ph-kpi"><span class="pki"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/></svg></span><div><b>9</b><small>个片区 / 园区</small></div></div>
+        </div>
+        <div class="ph-sec">
+          <div class="ph-sec-head"><b>楼栋导览</b><span>全部 14 栋 →</span></div>
+          <div class="ph-card">
+            <div class="pc-img"><svg viewBox="0 0 82 70" preserveAspectRatio="xMidYMid slice"><rect width="82" height="70" fill="#BFE0EE"/><g fill="#12483A"><rect x="6" y="24" width="16" height="46"/><rect x="26" y="14" width="22" height="56"/><rect x="52" y="28" width="14" height="42"/><rect x="68" y="20" width="14" height="50"/></g></svg></div>
+            <div class="pc-body"><h4>东莞市工业数字大厦</h4><p>松山湖北部 · 9 层 · 科技四路19号</p><div class="pc-stats"><span><b>131</b> 家企业</span><span><b>0</b> 套空置</span></div></div>
+          </div>
+          <div class="ph-card">
+            <div class="pc-img"><svg viewBox="0 0 82 70" preserveAspectRatio="xMidYMid slice"><rect width="82" height="70" fill="#EADFC8"/><g fill="#2B4036"><rect x="4" y="28" width="14" height="42"/><rect x="22" y="16" width="20" height="54"/><rect x="46" y="10" width="22" height="60"/><rect x="72" y="30" width="10" height="40"/></g></svg></div>
+            <div class="pc-body"><h4>宏远·新智汇</h4><p>松山湖中部 · 科技路</p><div class="pc-stats"><span><b>580</b> 家企业</span><span><b>0</b> 套空置</span></div></div>
+          </div>
+          <div class="ph-card">
+            <div class="pc-img"><svg viewBox="0 0 82 70" preserveAspectRatio="xMidYMid slice"><rect width="82" height="70" fill="#D6EAD8"/><g fill="#0F4A38"><rect x="8" y="26" width="16" height="44"/><rect x="28" y="12" width="22" height="58"/><rect x="54" y="24" width="20" height="46"/></g></svg></div>
+            <div class="pc-body"><h4>林润智谷</h4><p>松山湖北部 · 研发五路</p><div class="pc-stats"><span><b>475</b> 家企业</span><span><b>0</b> 套空置</span></div></div>
+          </div>
+        </div>
+        <div class="ph-tabbar">
+          <div class="ph-tab on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>首页</div>
+          <div class="ph-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>留言</div>
+          <div class="ph-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.4 7-6.4s7 2.8 7 6.4"/></svg>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="mobile-notes">
+      <div class="note"><b><span class="num">1</span>首屏不浪费：从 843px 压到 380px</b><p>原版深绿 hero + 4 个入口卡片占了接近一整屏，还全是 0 数据。新版把入口收成搜索框和快捷词，第一屏就能看到 4 个真实数字和楼栋列表。</p></div>
+      <div class="note"><b><span class="num">2</span>楼栋卡片横排：一屏看 3 栋</b><p>原版一张大图卡几乎占满一屏；新版改成左侧小图 + 右侧名称、地址、企业数，滑动效率提升约 3 倍。</p></div>
+      <div class="note"><b><span class="num">3</span>加载不再“空白”</b><p>所有列表统一使用骨架屏（灰绿渐变占位），避免出现满屏“正在读取…”，也减少布局跳动。</p></div>
+      <div class="note"><b><span class="num">4</span>详情页去重：只留一个返回入口</b><p>去掉正文里重复的“← 返回首页”，顶部导航统一承担返回；楼栋头图做成卡片式（圆角 + 内边距），不再顶天立地压迫标题。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 后台 ================= -->
+<section class="section">
+  <div class="sec-head">
+    <div><div class="no">05 / ADMIN</div><h2>管理后台：去掉重复的“自我介绍”，让数据干活</h2></div>
+    <p>左：原有 240px 绿色档案卡 + 5 个导航 → 右：56px 顶栏 + 4 个 KPI 卡片 + 表格</p>
+  </div>
+  <div class="admin-mock">
+    <aside class="ad-side">
+      <div class="ad-brand"><span class="logo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6Z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></svg></span>松山湖产业空间</div>
+      <div class="ad-group">运营工作区</div>
+      <nav class="ad-nav">
+        <a class="on" href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>总览</a>
+        <a href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-2v18M12 8h8v13"/></svg>房源</a>
+        <a href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>楼栋</a>
+        <a href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>企业 <span style="margin-left:auto;font-size:9px;opacity:.55">3,441</span></a>
+        <a href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>留言</a>
+        <a href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>数据</a>
+        <a href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3 12h18"/></svg>园区</a>
+        <a href="#admin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>设置</a>
+      </nav>
+      <div class="ad-user"><b>331656408@qq.com</b>超级管理员 · 全部权限</div>
+    </aside>
+    <div class="ad-main">
+      <div class="ad-topbar">
+        <h3>运营总览</h3>
+        <div class="ad-actions"><span class="connected"><i></i>云端数据已连接</span><button class="ad-btn">刷新数据</button><button class="ad-btn pri">+ 新增房源</button></div>
+      </div>
+      <div class="ad-kpis">
+        <div class="ad-kpi"><small>在租房源 <em>实时</em></small><b>0</b></div>
+        <div class="ad-kpi"><small>待处理留言 <em>实时</em></small><b>0</b></div>
+        <div class="ad-kpi"><small>累计访客</small><b>49</b></div>
+        <div class="ad-kpi"><small>入驻企业 <em>+3,441</em></small><b>3,441</b></div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-card-head"><b>楼栋概况</b><span>共 14 栋 · 空置单元 28 条 · 查看全部 →</span></div>
+        <table class="ad-table">
+          <thead><tr><th>楼栋名称</th><th>片区</th><th>层数</th><th>入驻企业</th><th>空置单元</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td><b>东莞市工业数字大厦</b><br><span style="font-size:10px;color:var(--ink-400)">科技四路19号</span></td><td>松山湖北部</td><td>9 层</td><td>131 家</td><td>0 条</td><td><span class="ui-badge ok">已发布</span></td><td class="op">编辑 · 空置单元</td></tr>
+            <tr><td><b>宏远·新智汇</b><br><span style="font-size:10px;color:var(--ink-400)">科技路</span></td><td>松山湖中部</td><td>18 层</td><td>580 家</td><td>0 条</td><td><span class="ui-badge ok">已发布</span></td><td class="op">编辑 · 空置单元</td></tr>
+            <tr><td><b>林润智谷</b><br><span style="font-size:10px;color:var(--ink-400)">研发五路</span></td><td>松山湖北部</td><td>20 层</td><td>475 家</td><td>0 条</td><td><span class="ui-badge ok">已发布</span></td><td class="op">编辑 · 空置单元</td></tr>
+            <tr><td><b>环宇生物科技大厦</b><br><span style="font-size:10px;color:var(--ink-400)">科技十路</span></td><td>松山湖北部</td><td>12 层</td><td>85 家</td><td>28 条</td><td><span class="ui-badge ok">已发布</span></td><td class="op">编辑 · 空置单元</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 落地建议 ================= -->
+<section class="section" style="padding-bottom:60px">
+  <div class="sec-head">
+    <div><div class="no">06 / ROADMAP</div><h2>落地顺序建议</h2></div>
+    <p>先修数据与性能，再换皮：避免把旧问题带进新界面</p>
+  </div>
+  <div class="diag-grid">
+    <div class="panel diag-card">
+      <h3>P0 · 数据正确性（先做）</h3>
+      <ul>
+        <li>前台企业库改为分页拉取 / 服务端分页，显示真实 3,441 家</li>
+        <li>楼栋企业数与首页统计改为独立统计接口</li>
+        <li>为 3,441 家企业补齐 <code>building_id</code>，不再依赖名称模糊匹配</li>
+      </ul>
+    </div>
+    <div class="panel diag-card">
+      <h3>P1 · 体验与性能</h3>
+      <ul>
+        <li>首页改版：搜索框统一入口 + KPI 条 + 3 列楼栋网格 + 骨架屏</li>
+        <li>移动端：横排楼栋卡片、压缩首屏、去掉重复返回</li>
+        <li>后台：总览 KPI 卡片化、表格化；编辑改为右侧抽屉</li>
+      </ul>
+    </div>
+    <div class="panel diag-card">
+      <h3>P2 · 品牌与可访问性</h3>
+      <ul>
+        <li>补全深色模式令牌与跟随系统的切换</li>
+        <li>全站键盘焦点环、44px 触控区、对比度达 WCAG AA</li>
+        <li>空状态插画、加载动效、分享海报统一新视觉</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const label = document.getElementById('themeLabel');
+  btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    if (next === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    label.textContent = next === 'dark' ? '切回浅色模式' : '预览深色模式';
+  });
+</script>
+</body>
+</html>

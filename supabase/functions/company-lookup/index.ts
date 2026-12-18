@@ -102,6 +102,76 @@ function mapCompany(data: Record<string, unknown>): CompanyFields {
   return fields;
 }
 
+function parseToolPayload(payload: unknown): Record<string, unknown> | null {
+  const rpc = payload as { error?: { message?: string }; result?: { content?: { type?: string; text?: string }[] } };
+  if (rpc?.error) throw new Error(`MCP_RPC: ${rpc.error.message || 'unknown'}`);
+  const text = rpc?.result?.content?.find(item => item?.type === 'text')?.text;
+  if (!text) return null;
+  const outer = JSON.parse(text) as Record<string, unknown>;
+  return typeof outer.raw === 'string'
+    ? JSON.parse(outer.raw) as Record<string, unknown>
+    : outer;
+}
+
+async function callTool(sessionId: string, toolId: string, params: Record<string, unknown>, key: string) {
+  const called = await mcpRpc({
+    jsonrpc: '2.0', id: 2, method: 'tools/call',
+    params: {
+      name: 'call',
+      arguments: { tool_id: toolId, params_to_tool: JSON.stringify(params) },
+    },
+  }, sessionId, key, 40_000);
+  return parseToolPayload(called.payload);
+}
+
+function normalizeAddress(value: unknown) {
+  return String(value ?? '').replace(/\s+/g, '').replace(/^广东省/, '').replace(/^东莞市/, '').replace(/[，,。.;；]/g, '').toLowerCase();
+}
+
+function addressMatches(a: unknown, b: unknown) {
+  const x = normalizeAddress(a), y = normalizeAddress(b);
+  if (!x || !y) return false;
+  return x === y || (x.length >= 6 && y.length >= 6 && (x.includes(y) || y.includes(x)));
+}
+
+/** 从工商变更记录里找「地址变更」，优先取变更后地址与现登记地址一致的最新一条。 */
+function deriveAddressSince(
+  rows: Record<string, unknown>[],
+  currentAddress: string | null,
+  establishedOn: string | null,
+): { address_since?: string; source?: string; note?: string } {
+  const changes = rows
+    .filter(row => /地址变更/.test(String(row.chg_project ?? '')) || /地址变更|住所/.test(String(row.chg_project_commercial ?? '')))
+    .filter(row => /^\d{4}-\d{2}-\d{2}$/.test(String(row.chg_date ?? '')))
+    .sort((a, b) => String(b.chg_date).localeCompare(String(a.chg_date)));
+  if (changes.length) {
+    const matched = changes.find(row => addressMatches(row.after_chg, currentAddress));
+    const pick = matched || changes[0];
+    const date = String(pick.chg_date);
+    const note = matched
+      ? `快查变更记录：${date} 地址变更，由「${String(pick.pre_chg ?? '未知地址').slice(0, 120)}」迁入`
+      : `快查变更记录：最近一次地址变更 ${date}（变更后地址与现登记地址不完全一致，建议核对）`;
+    return { address_since: date, source: '地址变更', note: note.slice(0, 300) };
+  }
+  if (establishedOn && /^\d{4}-\d{2}-\d{2}$/.test(establishedOn)) {
+    return { address_since: establishedOn, source: '成立日期', note: '无地址变更记录，按成立日期推测' };
+  }
+  return {};
+}
+
+async function fetchAddressChanges(sessionId: string, idParams: Record<string, unknown>, key: string) {
+  const rows: Record<string, unknown>[] = [];
+  for (let page = 1; page <= 5; page++) {
+    const inner = await callTool(sessionId, 'basic_get_change_record', { ...idParams, page, page_size: 50 }, key);
+    const data = (inner?.data ?? (inner?.status_code === undefined ? inner : null)) as { list?: Record<string, unknown>[]; total?: number } | null;
+    const list = Array.isArray(data?.list) ? data!.list : [];
+    rows.push(...list);
+    const total = Number(data?.total);
+    if (!list.length || (Number.isFinite(total) && rows.length >= total) || list.length < 50) break;
+  }
+  return rows;
+}
+
 async function lookupCompany(name: string, key: string) {
   const init = await mcpRpc({
     jsonrpc: '2.0', id: 1, method: 'initialize',
@@ -110,28 +180,34 @@ async function lookupCompany(name: string, key: string) {
       capabilities: {},
       clientInfo: { name: 'songshanhu-admin', version: '1.0.0' },
     },
-  }, null, key, 15_000);
+  }, null, key, 30_000);
   if (!init.sessionId) throw new Error('MCP_NO_SESSION');
-  await mcpRpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, key, 10_000);
-  const called = await mcpRpc({
-    jsonrpc: '2.0', id: 2, method: 'tools/call',
-    params: {
-      name: 'call',
-      arguments: { tool_id: TOOL_ID, params_to_tool: JSON.stringify({ corp_name: name }) },
-    },
-  }, init.sessionId, key, 25_000);
+  await mcpRpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, key, 15_000);
 
-  const rpc = called.payload as { error?: { message?: string }; result?: { content?: { type?: string; text?: string }[] } };
-  if (rpc?.error) throw new Error(`MCP_RPC: ${rpc.error.message || 'unknown'}`);
-  const text = rpc?.result?.content?.find(item => item?.type === 'text')?.text;
-  if (!text) throw new Error('MCP_EMPTY');
-  const outer = JSON.parse(text) as Record<string, unknown>;
-  const inner = typeof outer.raw === 'string'
-    ? JSON.parse(outer.raw) as Record<string, unknown>
-    : outer;
-  const data = (inner.data ?? (inner.status_code === undefined ? inner : null)) as Record<string, unknown> | null;
+  const inner = await callTool(init.sessionId, TOOL_ID, { corp_name: name }, key);
+  const data = (inner?.data ?? (inner?.status_code === undefined ? inner : null)) as Record<string, unknown> | null;
   if (!data || !str(data.corp_name, 200)) return null;
-  return { fields: mapCompany(data), orgid: str(data.orgid, 40) };
+  const fields = mapCompany(data);
+  const orgid = str(data.orgid, 40);
+
+  // 变更记录查询失败不影响基本信息返回；地址变更记录用于推算现址登记日期。
+  try {
+    const changes = await fetchAddressChanges(init.sessionId, orgid ? { orgid } : { corp_name: String(fields.name || name) }, key);
+    const derived = deriveAddressSince(
+      changes,
+      fields.address == null ? null : String(fields.address),
+      fields.established_on == null ? null : String(fields.established_on),
+    );
+    if (derived.address_since) {
+      fields.address_since = derived.address_since;
+      fields.address_since_source = derived.source ?? null;
+      fields.address_since_note = derived.note ?? null;
+    }
+  } catch (error) {
+    console.error('change-record lookup skipped', error instanceof Error ? error.message : '');
+  }
+
+  return { fields, orgid };
 }
 
 Deno.serve(async (request: Request) => {
@@ -208,7 +284,7 @@ Deno.serve(async (request: Request) => {
     if (/MCP_HTTP_401|Unauthorized|invalid/i.test(message)) {
       return json({ message: '快查密钥无效或已过期，请联系维护者更新。' }, 502, origin);
     }
-    if (/timeout|abort|TimeoutError/i.test(message)) {
+    if (/timeout|timed out|abort|TimeoutError/i.test(message)) {
       return json({ message: '快查响应超时，请稍后重试（本次通常不扣费）。' }, 504, origin);
     }
     console.error('company-lookup failed', message);

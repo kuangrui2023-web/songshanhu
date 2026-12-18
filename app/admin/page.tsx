@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, ImagePlus, LoaderCircle, LogOut, Plus, Save, Trash2, Upload, Download, RefreshCw, Search, Building2, MessageSquare, BarChart3, MapPin, Settings } from "lucide-react";
 import { type AdminRole, adminProfile, backendReady, deleteListing, LiveListing, loadAll, loadInquiries, readSession, SavedInquiry, saveListing, signIn, signOut, uploadMedia } from "@/lib/backend";
-import { adminRoleLabel, defaultSettings, downloadCsv, loadMetrics, loadParks, loadSettings, Metrics, Park, SiteSettings } from "@/lib/admin-workspace";
+import { adminRoleLabel, defaultSettings, downloadCsv, loadLeaseReminders, loadMetrics, loadParks, loadSettings, LeaseReminder, Metrics, Park, SiteSettings } from "@/lib/admin-workspace";
 import { InquiryWorkspace, ParkWorkspace, SettingsWorkspace, WorkspaceStats } from "@/components/admin-workspace";
 import { ListingFields, ListingPreview } from "@/components/listing-fields";
 import { listingErrors } from "@/lib/listing-editor";
@@ -19,6 +19,7 @@ import { filterListings, listingExport, loadListingExport } from '@/lib/listing-
 import { loadBuildings, type Building } from '@/lib/buildings';
 
 const blank = (): LiveListing => ({ id: crypto.randomUUID(), title: "", category: "写字楼", unit_split:true,field_visibility:{room:false}, park: null, building_id: null, unit: null, floor: null, area: null, price: null, fee: null, facing: null, layout: null, decoration: null, description: null, address: null, latitude: null, longitude: null, contact_name: null, contact_phone: null, owner_contact_name: null, owner_contact_phone: null, tag: null, images: [], videos: [], status: "draft" });
+const localDateStr = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 type UploadEntry = { id: string; name: string; percent: number; state: "queued" | "compressing" | "uploading" | "success" | "error"; error?: string; optimization?:string };
 
 export default function AdminPage() {
@@ -35,6 +36,7 @@ export default function AdminPage() {
   const [section, setSection] = useState<"listings" | "buildings" | "companies" | "inquiries" | "stats" | "map" | "parks" | "settings">("listings");
   const [parks, setParks] = useState<Park[]>([]);
   const [buildings, setBuildings] = useState<Building[]>([]);
+  const [reminders, setReminders] = useState<LeaseReminder[]>([]);
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [assignedPark, setAssignedPark] = useState<string | null>(null);
@@ -66,6 +68,7 @@ export default function AdminPage() {
   async function refreshData() {
     setRefreshing(true);
     void loadBuildings().then(setBuildings).catch(() => setBuildings([]));
+    void loadLeaseReminders(localDateStr(new Date(Date.now() - 90 * 86400000)), localDateStr(new Date(Date.now() + 30 * 86400000))).then(setReminders).catch(() => setReminders([]));
     try {
       const results = await Promise.allSettled([loadAll(), loadInquiries(), loadParks(), loadSettings(), loadMetrics()] as const);
       if (results[0].status === "fulfilled") setItems(results[0].value);
@@ -235,6 +238,35 @@ export default function AdminPage() {
       </aside>
       <main className="admin-main">
       <section className="admin-overview"><div className="admin-overview-identity"><div className={`admin-overview-avatar ${role==="superadmin"?"super":""}`}>{role==="superadmin"?"超":"管"}</div><div><h1>{role?adminRoleLabel(role):"管理员"}</h1><span>{role==="superadmin"?"全部管理权限":role==="content_admin"?"全部园区 · 房源与留言":role==="building_admin"?"负责楼栋 · 楼内企业与空置单元":assignedPark}</span><p>{email}</p></div><button className="admin-overview-refresh" disabled={saving||refreshing} onClick={()=>{setError("");void refreshData();}}><RefreshCw size={17} className={refreshing?"feedback-spinner":""}/>{refreshing?"刷新中":"刷新数据"}</button></div><div className="admin-overview-counts"><div><strong>{liveItems.filter(x=>x.status==="published").length}</strong><span>在租房源</span></div><div><strong>{pending}</strong><span>待处理留言</span></div><div><strong>{metrics?metrics.visitors:"—"}</strong><span>{role==="superadmin"?"累计访客":"房源访客"}</span></div></div></section>
+      {reminders.length > 0 && <section className="workspace-card admin-reminders" style={{ margin: '18px 0' }}>
+        <div className="workspace-card-heading">
+          <h2>回访提醒</h2>
+          <span className="workspace-help">已到期（90 天内）或未来 30 天待回访 {reminders.length} 家 · 现址登记日 + 10 个月</span>
+          <button type="button" className="admin-secondary" onClick={() => switchSection("companies")}>去企业页筛选</button>
+        </div>
+        <div className="visitor-table-scroll" style={{ marginTop: 0 }}>
+          <table className="visitor-table">
+            <thead><tr><th>企业</th><th>位置</th><th>现址登记</th><th>回访提醒日</th><th>电话 / 法人</th></tr></thead>
+            <tbody>{reminders.slice(0, 8).map(r => {
+              const expired = Boolean(r.lease_review_on && r.lease_review_on < localDateStr(new Date()));
+              const contact = (() => {
+                if (r.phone) {
+                  try { const parsed = JSON.parse(r.phone); return Array.isArray(parsed) ? parsed.join(' / ') : r.phone; } catch { return r.phone; }
+                }
+                return r.legal_representative || '—';
+              })();
+              return <tr key={r.id}>
+                <td>{r.name}</td>
+                <td>{[r.building, r.floor, r.room].filter(Boolean).join(' · ') || r.park || '—'}</td>
+                <td data-nowrap>{r.address_since || '—'}<small>{r.address_since_source || ''}</small></td>
+                <td data-nowrap>{r.lease_review_on || '—'}{expired && <small style={{ color: 'var(--danger)' }}>已过期未回访</small>}</td>
+                <td data-nowrap>{contact}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
+        {reminders.length > 8 && <p className="workspace-help" style={{ marginTop: 10 }}>仅显示前 8 家，共 {reminders.length} 家。</p>}
+      </section>}
       {inquiriesLoaded&&<InquiryNotifier key={`${email}:${role}:${assignedPark}`} rows={inquiries} onRows={setInquiries} blocked={saving} visible={section==='inquiries'} onOpen={()=>switchSection('inquiries')}/>}
       <div id="admin-section" role="tabpanel" aria-labelledby={`tab-${section}`}>
       {message && <div className={`admin-message ${saving ? "" : "success-note"}`} role="status">{saving ? <LoaderCircle className="feedback-spinner" size={20}/> : <CheckCircle2 className="success-check"/>}<span>{message}</span></div>}{error && !editing && <div className="admin-error" role="alert">{error}</div>}

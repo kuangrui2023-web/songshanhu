@@ -1,8 +1,9 @@
 import type { CompanyInput } from "./companies";
+import { cleanTower } from "./buildings";
 import { excelDate } from "./sheet-read";
 
 export const IMPORT_COLUMNS = [
-  "企业名称", "所属园区", "楼栋", "楼层", "房号", "所属行业", "经营状态", "成立日期",
+  "企业名称", "所属园区", "楼栋", "栋", "单元", "楼层", "房号", "所属行业", "经营状态", "成立日期",
   "注册资本(万元)", "参保人数", "法定代表人", "联系电话", "邮箱",
   "统一社会信用代码", "注册地址", "经营范围", "官网", "标签",
 ] as const;
@@ -10,7 +11,10 @@ export const IMPORT_COLUMNS = [
 const ALIASES: Record<string, string[]> = {
   name: ["企业名称", "公司名称", "企业名", "名称"],
   park: ["所属园区", "园区", "园区名称"],
-  building: ["楼栋", "楼宇", "栋", "楼栋号"],
+  building: ["楼栋", "楼宇", "楼栋名称"],
+  // 「栋」是楼栋内部的编号，不是楼栋名称，所以单独一列
+  tower: ["栋", "栋号", "楼栋号", "第几栋", "座", "楼座"],
+  unit: ["单元", "单元号"],
   room: ["房号", "房间号", "门牌"],
   floor: ["楼层", "所在楼层", "层数", "层"],
   industry: ["所属行业", "行业"],
@@ -38,7 +42,12 @@ export type ParsedSheet = {
   unknownHeaders: string[];
   /** 一个单元格里写了多个电话/邮箱、只保留了第一个的行数 */
   trimmedContacts: number;
+  /** 识别出的栋号分布：{ "3": 120, "未标栋": 15 } */
+  towerCounts: Record<string, number>;
 };
+
+const TOWER_FROM_ADDRESS = /(\d+)\s*(?:栋|幢|号楼)(?:\s*(\d+)\s*单元)?/;
+const TOWER_FROM_ROOM = /^\s*(\d+)\s*(?:栋|幢|号楼)/;
 
 function normalizeHeader(h: string) {
   return String(h || "").replace(/\s+/g, "").replace(/[（）]/g, (m) => (m === "（" ? "(" : ")"));
@@ -88,12 +97,12 @@ export function parseCompanySheet(table: string[][], allowedParks: string[], sou
   const issues: RowIssue[] = [];
   let trimmedContacts = 0;
   if (table.length < 2) {
-    return { companies: [], issues: [{ row: 0, field: "文件", message: "表格里没有数据行。", blocking: true }], unknownHeaders: [], trimmedContacts };
+    return { companies: [], issues: [{ row: 0, field: "文件", message: "表格里没有数据行。", blocking: true }], unknownHeaders: [], trimmedContacts, towerCounts: {} };
   }
   const header = table[0].map((h) => String(h || ""));
   const { index, unknown } = mapHeaders(header);
   if (!("name" in index)) {
-    return { companies: [], issues: [{ row: 1, field: "企业名称", message: "表头里找不到「企业名称」列。", blocking: true }], unknownHeaders: unknown, trimmedContacts };
+    return { companies: [], issues: [{ row: 1, field: "企业名称", message: "表头里找不到「企业名称」列。", blocking: true }], unknownHeaders: unknown, trimmedContacts, towerCounts: {} };
   }
 
   const parkSet = new Set(allowedParks.map((p) => p.trim()).filter(Boolean));
@@ -130,14 +139,38 @@ export function parseCompanySheet(table: string[][], allowedParks: string[], sou
     const phone = firstValue(phoneRaw);
     if (splitTags(emailRaw).length > 1 || splitTags(phoneRaw).length > 1) trimmedContacts++;
 
+    // 栋 / 单元：优先读专用列，没有就从注册地址、房号里识别（如「…研发五路2号3栋2单元504室」）。
+    const room = get("room");
+    let tower = cleanTower(get("tower")) || null;
+    let unit = cleanTower(get("unit")) || null;
+    if (!tower) {
+      const m = get("address").match(TOWER_FROM_ADDRESS);
+      if (m) { tower = m[1]; unit = unit || m[2] || null; }
+    }
+    if (!tower) {
+      const m = room.match(TOWER_FROM_ROOM);
+      if (m) tower = m[1];
+    }
+
     companies.push({
       __row: rowNo,
       name,
       park,
       building: get("building") || null,
       building_id: null,
-      room: get("room") || null,
+      room: room || null,
       floor: get("floor") || null,
+      tower,
+      unit,
+      // 入驻状态由后台「批量归楼 / 编辑」维护；导入时留空，前台按旧逻辑兜底
+      tenancy_status: null,
+      moved_in_on: null,
+      moved_out_on: null,
+      verified_on: null,
+      address_since: null,
+      address_since_source: null,
+      address_since_note: null,
+      lease_review_on: null,
       industry: get("industry") || null,
       status: get("status") || "存续",
       established_on: cleanDate(get("established_on")),
@@ -157,12 +190,18 @@ export function parseCompanySheet(table: string[][], allowedParks: string[], sou
     });
   });
 
-  return { companies, issues, unknownHeaders: unknown, trimmedContacts };
+  const towerCounts: Record<string, number> = {};
+  for (const company of companies) {
+    const key = company.tower || "未标栋";
+    towerCounts[key] = (towerCounts[key] || 0) + 1;
+  }
+
+  return { companies, issues, unknownHeaders: unknown, trimmedContacts, towerCounts };
 }
 
 export function companyCsvRows(list: CompanyInput[]): string[][] {
   return list.map((c) => [
-    c.name, c.park || "", c.building || "", c.floor || "", c.room || "", c.industry || "", c.status || "",
+    c.name, c.park || "", c.building || "", c.tower || "", c.unit || "", c.floor || "", c.room || "", c.industry || "", c.status || "",
     c.established_on || "", c.registered_capital == null ? "" : String(c.registered_capital),
     c.social_insurance_count == null ? "" : String(c.social_insurance_count),
     c.legal_representative || "", c.phone || "", c.email || "", c.unified_code || "",

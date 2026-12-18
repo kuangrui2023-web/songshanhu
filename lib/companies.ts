@@ -1,5 +1,16 @@
 import { accessToken, backendReady, backendUrl, headers, parseResponse } from "./backend";
 
+/** 入驻状态：实际办公 / 仅注册 / 待确认 / 已迁出 / 未判断（NULL 表示还没判断）。 */
+export type TenancyStatus = "office" | "registered" | "pending" | "moved_out" | "unknown";
+
+export const TENANCY_LABELS: Record<TenancyStatus, string> = {
+  office: "实际办公",
+  registered: "仅注册",
+  pending: "待确认",
+  moved_out: "已迁出",
+  unknown: "未判断",
+};
+
 export type Company = {
   id: string;
   name: string;
@@ -9,6 +20,20 @@ export type Company = {
   building_id: string | null;
   room: string | null;
   floor: string | null;
+  /** 楼栋内第几栋（只存编号，如 "3"）；为空表示未标栋。 */
+  tower: string | null;
+  /** 单元号（只存编号，如 "2"）；为空表示未标单元。 */
+  unit: string | null;
+  /** 入驻状态；为空时前台按旧逻辑兜底。 */
+  tenancy_status: TenancyStatus | null;
+  moved_in_on: string | null;
+  moved_out_on: string | null;
+  verified_on: string | null;
+  /** 现注册地址登记日期（工商地址变更日期；无变更记录时按成立日期）与回访提醒日。 */
+  address_since: string | null;
+  address_since_source: string | null;
+  address_since_note: string | null;
+  lease_review_on: string | null;
   industry: string | null;
   status: string | null;
   established_on: string | null;
@@ -33,7 +58,11 @@ export type CompanyInput = Omit<Company, "id" | "created_at" | "updated_at"> & {
 
 export function blankCompany(park: string | null): CompanyInput {
   return {
-    name: "", park, building: null, building_id: null, room: null, floor: null, industry: null, status: "存续",
+    name: "", park, building: null, building_id: null, room: null, floor: null,
+    tower: null, unit: null,
+    tenancy_status: null, moved_in_on: null, moved_out_on: null, verified_on: null,
+    address_since: null, address_since_source: null, address_since_note: null, lease_review_on: null,
+    industry: null, status: "存续",
     established_on: null, registered_capital: null, employee_band: null,
     legal_representative: null, social_insurance_count: null, unified_code: null,
     phone: null, email: null, address: null, business_scope: null, website: null,
@@ -44,6 +73,11 @@ export function blankCompany(park: string | null): CompanyInput {
 const text = (value: unknown, max: number) => {
   const s = String(value ?? "").trim();
   return s ? s.slice(0, max) : null;
+};
+
+const dateText = (value: unknown) => {
+  const s = String(value ?? "").trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
 };
 
 /** 把界面/导入的松散数据整理成可写入数据库的形状 */
@@ -57,6 +91,17 @@ export function normalizeCompany(input: CompanyInput): CompanyInput {
       ? input.building_id : null,
     room: text(input.room, 60),
     floor: text(input.floor, 30),
+    tower: text(input.tower, 20),
+    unit: text(input.unit, 20),
+    tenancy_status: (input.tenancy_status && input.tenancy_status in TENANCY_LABELS)
+      ? input.tenancy_status : null,
+    moved_in_on: dateText(input.moved_in_on),
+    moved_out_on: dateText(input.moved_out_on),
+    verified_on: dateText(input.verified_on),
+    address_since: dateText(input.address_since),
+    address_since_source: ['地址变更', '成立日期', '手动'].includes(String(input.address_since_source || '')) ? input.address_since_source : null,
+    address_since_note: text(input.address_since_note, 300),
+    lease_review_on: dateText(input.lease_review_on),
     industry: text(input.industry, 120),
     status: text(input.status, 40),
     established_on: /^\d{4}-\d{2}-\d{2}$/.test(String(input.established_on || "")) ? input.established_on : null,
@@ -81,11 +126,20 @@ export function normalizeCompany(input: CompanyInput): CompanyInput {
 export async function loadCompanies(): Promise<Company[]> {
   if (!backendReady) return [];
   const token = await accessToken();
-  const response = await fetch(
-    `${backendUrl}/rest/v1/companies?select=*&order=updated_at.desc&limit=2000`,
-    { headers: headers(token), cache: "no-store" },
-  );
-  return parseResponse(response);
+  // Supabase 单次最多返回 1000 行，企业已超过这个数，必须分页取完，
+  // 否则「未归楼」池和导出都会漏数据。
+  const pageSize = 1000;
+  const all: Company[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const response = await fetch(
+      `${backendUrl}/rest/v1/companies?select=*&order=updated_at.desc,id.asc`,
+      { headers: { ...headers(token), Range: `${from}-${from + pageSize - 1}` }, cache: "no-store" },
+    );
+    const rows = await parseResponse(response) as Company[];
+    all.push(...rows);
+    if (rows.length < pageSize) break;
+  }
+  return all;
 }
 
 export async function saveCompany(input: CompanyInput): Promise<Company> {
@@ -129,7 +183,8 @@ export function companyKey(name: string, park: string | null) {
 /** 快查只返回查到的字段；没查到的键不出现，避免误覆盖已有内容。 */
 export type CompanyLookupFields = Partial<Pick<CompanyInput,
   "name" | "unified_code" | "legal_representative" | "registered_capital" | "established_on" |
-  "status" | "address" | "industry" | "business_scope" | "social_insurance_count">>;
+  "status" | "address" | "industry" | "business_scope" | "social_insurance_count" |
+  "address_since" | "address_since_source" | "address_since_note">>;
 
 export type CompanyLookupResult = {
   company: CompanyLookupFields;
@@ -145,7 +200,7 @@ export async function lookupCompany(name: string): Promise<CompanyLookupResult> 
     method: "POST",
     headers: { ...headers(token), "Content-Type": "application/json" },
     body: JSON.stringify({ name: name.trim() }),
-    signal: AbortSignal.timeout(35_000),
+    signal: AbortSignal.timeout(45_000),
   });
   return parseResponse(response) as Promise<CompanyLookupResult>;
 }

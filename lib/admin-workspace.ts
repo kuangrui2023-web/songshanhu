@@ -44,6 +44,8 @@ export const loadParks = () => workspaceRequest<Park[]>("/rest/v1/parks?select=*
 export async function loadSettings() { const rows = await workspaceRequest<SiteSettings[]>("/rest/v1/site_settings?select=*&id=eq.true"); return rows[0] || defaultSettings; }
 export const loadDirectory = () => workspaceRequest<AdminEntry[]>("/rest/v1/rpc/site_admin_directory", {});
 export const loadMetrics = () => workspaceRequest<Metrics>("/rest/v1/rpc/site_admin_metrics", {});
+export type LeaseReminder = { id: string; name: string; park: string | null; building: string | null; floor: string | null; room: string | null; phone: string | null; legal_representative: string | null; address_since: string | null; address_since_source: string | null; lease_review_on: string | null };
+export const loadLeaseReminders = (from: string, until: string) => workspaceRequest<LeaseReminder[]>(`/rest/v1/companies?select=id,name,park,building,floor,room,phone,legal_representative,address_since,address_since_source,lease_review_on&and=(lease_review_on.gte.${encodeURIComponent(from)},lease_review_on.lte.${encodeURIComponent(until)})&order=lease_review_on.asc&limit=500`);
 export const loadVisitorPage = (page:number) => workspaceRequest<VisitPage<VisitorSummary>>("/rest/v1/rpc/site_admin_visit_details", {p_visitor:null,p_page:page,p_page_size:20});
 export const loadVisitorHistory = (visitor:string,page:number) => workspaceRequest<VisitPage<VisitRecord>>("/rest/v1/rpc/site_admin_visit_details", {p_visitor:visitor,p_page:page,p_page_size:20});
 export const savePark = (park: Park) => workspaceRequest<Park>("/rest/v1/rpc/save_site_park", { p_park: park });

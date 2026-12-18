@@ -7,6 +7,8 @@ export type Building = {
   region: string | null;
   address: string | null;
   floors_count: number | null;
+  /** 这栋楼包含哪些楼栋编号，如 ["1","2","3"]；前台据此显示分栋标签。 */
+  towers: string[];
   cover_url: string | null;
   description: string | null;
   highlights: string[];
@@ -25,6 +27,10 @@ export type BuildingUnit = {
   building_id: string;
   floor: string;
   floor_no: number | null;
+  /** 楼栋内第几栋（只存编号，如 "3"）；为空表示未标栋。 */
+  tower: string | null;
+  /** 单元号（只存编号，如 "2"）；为空表示未标单元。 */
+  unit: string | null;
   room: string | null;
   area: number | null;
   rent: number | null;
@@ -87,17 +93,26 @@ export function floorText(no: number | null): string {
 
 export function blankBuilding(): BuildingInput {
   return {
-    name: "", region: null, address: null, floors_count: null, cover_url: null,
+    name: "", region: null, address: null, floors_count: null, towers: [], cover_url: null,
     description: null, highlights: [], sort_order: 0, published: false, manager_id: null,
   };
 }
 
 export function blankUnit(buildingId: string): BuildingUnitInput {
   return {
-    building_id: buildingId, floor: "1F", floor_no: 1, room: null, area: null,
+    building_id: buildingId, floor: "1F", floor_no: 1, tower: null, unit: null, room: null, area: null,
     rent: null, fee: null, orientation: null, decoration: null, status: "vacant",
     note: null, sort_order: 0, published: true,
   };
+}
+
+/** 统一栋 / 单元写法：3栋 → 3，A座 → A，1单元 → 1；超出 20 字的截断。 */
+export function cleanTower(value: unknown): string | null {
+  const s = String(value ?? "").trim()
+    .replace(/^第/, "")
+    .replace(/\s+/g, "")
+    .replace(/(栋|幢|号楼|座|单元)$/, "");
+  return s ? s.slice(0, 20) : null;
 }
 
 export function normalizeBuilding(input: BuildingInput): BuildingInput {
@@ -108,6 +123,9 @@ export function normalizeBuilding(input: BuildingInput): BuildingInput {
     address: text(input.address, 300),
     floors_count: input.floors_count === null || input.floors_count === undefined || String(input.floors_count) === ""
       ? null : Math.min(200, Math.max(1, Math.round(Number(input.floors_count)))),
+    towers: Array.isArray(input.towers)
+      ? [...new Set(input.towers.map((t) => cleanTower(t)).filter((t): t is string => !!t))].slice(0, 30)
+      : [],
     cover_url: text(input.cover_url, 1000),
     description: text(input.description, 4000),
     highlights: Array.isArray(input.highlights) ? input.highlights.map((s) => String(s).trim()).filter(Boolean).slice(0, 20) : [],
@@ -122,6 +140,8 @@ export function normalizeUnit(input: BuildingUnitInput): BuildingUnitInput {
     ...input,
     floor,
     floor_no: parseFloorNo(floor),
+    tower: cleanTower(input.tower),
+    unit: cleanTower(input.unit),
     room: text(input.room, 60),
     area: numberOrNull(input.area),
     rent: numberOrNull(input.rent),
@@ -142,7 +162,9 @@ export async function loadBuildings(): Promise<Building[]> {
     `${backendUrl}/rest/v1/buildings?select=*&order=sort_order.asc,name.asc&limit=500`,
     { headers: headers(token), cache: "no-store" },
   );
-  return parseResponse(response);
+  const rows = await parseResponse(response);
+  // towers 是后加的列：数据库还没执行 towers.sql 时行里没有这个字段，补成空数组避免界面报错。
+  return Array.isArray(rows) ? rows.map((row) => ({ ...row, towers: Array.isArray(row.towers) ? row.towers : [] })) : [];
 }
 
 export async function saveBuilding(input: BuildingInput): Promise<Building> {
@@ -235,7 +257,9 @@ export async function deleteBuildingUnitsOfBuilding(buildingId: string) {
   if (!response.ok) await parseResponse(response);
 }
 
-/** 同一栋楼内判定重复：同楼层 + 同房号（空房号按整层算）。 */
-export function unitKey(floor: string, room: string | null) {
-  return `${String(floor || "").trim().toLowerCase()}::${String(room || "").trim().toLowerCase()}`;
+/** 同一栋楼内判定重复：同栋 + 同单元 + 同楼层 + 同房号（空房号按整层算）。 */
+export function unitKey(tower: string | null, unit: string | null, floor: string, room: string | null) {
+  return [tower, unit, floor, room]
+    .map((v) => String(v || "").trim().toLowerCase())
+    .join("::");
 }

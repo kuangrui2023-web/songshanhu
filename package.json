@@ -13,6 +13,8 @@
     "fflate": "0.8.3",
     "lucide-react": "1.31.0",
     "next": "16.3.4",
+    "nodemailer": "^10.6.7",
+    "pdfkit": "^0.21.0",
     "radix-ui": "1.6.7",
     "react": "19.2.6",
     "react-dom": "19.2.6",

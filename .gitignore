@@ -12,5 +12,10 @@ public/experience/config.js
 /CLAUDE.md
 /supabase/.temp/
 /.tmp/
+# 回访提醒报告生成的 PDF（由工作流上传为 Actions 产物，不入库）
+/reports/
 # 抓取的企业原始数据含真实联系方式，仓库是公开的，不能提交
 /exports/
+# 企业数据蒸馏工具（联网版）：虚拟环境和缓存不提交
+/tools/company-distill/.venv/
+__pycache__/

@@ -1,0 +1,78 @@
+name: 企业回访提醒报告
+
+# 每月 1 日北京时间 09:00 自动运行：筛选未来 30 天内待回访企业 → 生成 PDF → 发到多个邮箱。
+# 也可以在 Actions 页面手动点「Run workflow」立即测试。
+on:
+  schedule:
+    - cron: '0 1 1 * *' # UTC 01:00 = 北京时间 09:00，每月 1 日
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisit-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: 检查必需配置
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          REPORT_RECIPIENTS: ${{ secrets.REPORT_RECIPIENTS || vars.REPORT_RECIPIENTS }}
+        run: |
+          missing=""
+          [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] && missing="$missing NEXT_PUBLIC_SUPABASE_URL"
+          [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] && missing="$missing SUPABASE_SERVICE_ROLE_KEY"
+          [ -z "$SMTP_USER" ] && missing="$missing SMTP_USER"
+          [ -z "$SMTP_PASS" ] && missing="$missing SMTP_PASS"
+          [ -z "$REPORT_RECIPIENTS" ] && missing="$missing REPORT_RECIPIENTS"
+          if [ -n "$missing" ]; then
+            echo "::error::缺少配置：$missing。请在仓库 Settings → Secrets and variables → Actions 里添加（说明见 docs/回访提醒工作流.md）。"
+            exit 1
+          fi
+          echo "配置检查通过：收件人数 $(echo "$REPORT_RECIPIENTS" | tr ',;，；' '\n' | grep -c '@')"
+
+      - name: 下载中文字体（Noto Sans SC）
+        run: |
+          mkdir -p .tmp/fonts
+          curl -fsSL --retry 3 -o .tmp/fonts/NotoSansCJKsc-Regular.otf \
+            https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf
+          ls -lh .tmp/fonts/NotoSansCJKsc-Regular.otf
+
+      - name: 生成 PDF 并发送邮件
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SMTP_HOST: smtp.qq.com
+          SMTP_PORT: '465'
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          REPORT_RECIPIENTS: ${{ secrets.REPORT_RECIPIENTS || vars.REPORT_RECIPIENTS }}
+          REPORT_FROM_NAME: 松山湖产业空间
+          REPORT_FONT_PATH: .tmp/fonts/NotoSansCJKsc-Regular.otf
+        run: node scripts/revisit-report.mjs --days 30
+
+      - name: 上传 PDF 归档（保留 30 天）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: revisit-report-${{ github.run_id }}
+          path: reports/*.pdf
+          if-no-files-found: ignore
+          retention-days: 30

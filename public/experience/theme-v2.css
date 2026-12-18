@@ -437,3 +437,22 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   .company-export { border-radius: 11px; }
   .sheet { border-radius: 20px 20px 0 0; }
 }
+
+/* ---------------- 来自在租房源的空置单元（房源 ↔ 楼栋联动） ---------------- */
+.unit-cell { position: relative; }
+.unit-cell.from-listing { background: var(--success-l); border-color: #B9E5D2; }
+.unit-cell.from-listing .unit-cell-main { padding-right: 30px; }
+.unit-cell-flag {
+  position: absolute; right: 6px; top: 6px; z-index: 1;
+  padding: 1px 5px; border-radius: 999px; background: #fff; border: 1px solid #B9E5D2;
+  color: #0B6949; font-size: 9px; line-height: 1.4; font-weight: 700; letter-spacing: .02em;
+}
+.floor-pop-listing {
+  display: grid; gap: 4px; justify-items: start; margin-top: 10px; padding: 10px 11px;
+  border-radius: 10px; background: var(--primary-l);
+}
+.floor-pop-listing b { font-size: 12.5px; line-height: 1.5; color: var(--text); font-weight: 700; }
+.floor-pop-listing small { font-size: 10.5px; color: var(--text-3); }
+.floor-pop-badge.listing { background: #fff; color: var(--primary); border: 1px solid #B9E5D2; }
+.floor-pop-actions .ghost { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--text-2); padding-left: 16px; padding-right: 16px; }
+.floor-pop-actions .ghost:hover { border-color: #B9D8C8; color: var(--primary); }

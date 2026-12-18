@@ -61,6 +61,16 @@
 .building-hero-cta { align-self: flex-start; margin-top: 4px; padding: 11px 20px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s; }
 .building-hero-cta:hover { background: var(--primary-d); }
 
+/* 分栋标签：一个楼栋记录里有多栋（3栋、4栋）时切换 */
+.building-tower-tabs { display: flex; gap: 7px; margin: 8px 0 4px; padding-bottom: 3px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #bdd5c9 transparent; }
+.building-tower-tab { flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--text-2); font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .14s, background .14s, color .14s; }
+.building-tower-tab b { font-weight: 700; }
+.building-tower-tab span { font-size: 10.5px; color: var(--text-3); }
+.building-tower-tab:hover { border-color: #b9d8c8; }
+.building-tower-tab.is-active { border-color: var(--primary); background: #eef6f1; color: var(--primary); }
+.building-tower-tab.is-active span { color: var(--primary); opacity: .75; }
+.building-tower-tab:focus-visible { outline: 2px solid #91d0b0; outline-offset: 2px; }
+
 .building-hero-companies { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); min-height: 0; }
 .building-companies-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .building-companies-head h3 { margin: 0; font-size: 14px; font-weight: 750; }
@@ -163,6 +173,8 @@
   .building-hero-body { padding: 18px 17px; }
   .building-hero-body h2 { font-size: 21px; }
   .building-hero-stats b { font-size: 18px; }
+  .building-tower-tabs { margin: 6px 0 2px; }
+  .building-tower-tab { padding: 7px 12px; font-size: 12px; }
   .building-company-list { grid-template-columns: 1fr; max-height: 212px; }
   .building-floor-head { margin-top: 18px; }
   .floor-row { grid-template-columns: 58px minmax(0, 1fr); }

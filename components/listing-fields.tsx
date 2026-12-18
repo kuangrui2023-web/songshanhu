@@ -10,13 +10,13 @@ import { ListingOutline } from '@/components/listing-outline';
 import { RegionSelector } from '@/components/region-selector';
 
 type Change = <K extends keyof LiveListing>(key:K,value:LiveListing[K])=>void;
-type Props={listing:LiveListing;onChange:Change;onPark:(name:string)=>void;parks:Park[];assignedPark:string|null;parkOnly:boolean;errors:Record<string,string>;children:ReactNode};
+type Props={listing:LiveListing;onChange:Change;onPark:(name:string)=>void;parks:Park[];buildings?:{id:string;name:string;region?:string|null}[];assignedPark:string|null;parkOnly:boolean;errors:Record<string,string>;children:ReactNode};
 export const technicalFields=[['compatible_industries','适配行业'],['factory_height','层高'],['factory_load','承重'],['factory_power','配电'],['fire_rating','消防'],['environmental_requirements','环评'],['has_crane_support','行车支撑（牛角）'],['freight_elevator_load','货梯载重'],['freight_elevator_size','货梯尺寸'],['has_passenger_elevator','客梯'],['has_water','上下水']] as const;
 const privateKeys=new Set(['park','building','room','owner_floor_price','owner_contact_name','owner_contact_phone','channel_notes','followup_notes','address','longitude','latitude']);
 function Section({id,title,description,children,optional=false}:{id:string;title:string;description:string;children:ReactNode;optional?:boolean}){
   return <section className="listing-section" id={`listing-section-${id}`}><div className="listing-section-heading"><div><h3>{title}</h3><p>{description}</p></div>{optional&&<span>选填</span>}</div><div className="listing-section-body"><div className="listing-field-grid">{children}</div></div></section>;
 }
-export function ListingFields({listing:l,onChange:change,onPark,parks,assignedPark,parkOnly,errors,children}:Props){
+export function ListingFields({listing:l,onChange:change,onPark,parks,buildings=[],assignedPark,parkOnly,errors,children}:Props){
   const industrial=isIndustrial(l.category),fees=calculateFees(l.area,l.price,l.fee);
   const scope=(key:VisibilityKey)=> <button className={`listing-scope ${visibleField(l,key)?'public':'private'}`} type="button" aria-label={`${{park:'园区',building:'楼栋',floor:'楼层',room:'房号',address:'地址',coordinates:'地图定位',has_agent_fee:'中介费',wechat:'微信',video_channel:'视频号'}[key]}：${visibleField(l,key)?'公开展示，点击改为仅后台':'仅后台，点击改为公开展示'}`} aria-pressed={visibleField(l,key)} onClick={()=>change('field_visibility',{...l.field_visibility,[key]:!visibleField(l,key)})}>{visibleField(l,key)?'公开展示':'仅后台'}<span aria-hidden="true">⌄</span></button>;
   const field=(key:keyof LiveListing,label:string,content:ReactNode,options:{wide?:boolean;scope?:VisibilityKey;hint?:string;required?:boolean}={})=><div className={`listing-field ${options.wide?'wide':''}`} key={key}><div className="listing-label-line"><label htmlFor={`listing-${key}`}>{label}{options.required&&<span className="listing-required">*</span>}</label>{options.scope?scope(options.scope):privateKeys.has(key)?<span className="listing-scope private">仅后台</span>:null}</div>{content}{options.hint&&<small>{options.hint}</small>}{errors[key]&&<span className="admin-field-error" id={`listing-${key}-error`}>{errors[key]}</span>}</div>;
@@ -33,7 +33,8 @@ export function ListingFields({listing:l,onChange:change,onPark,parks,assignedPa
       {field('park','园区名称',<><input {...attrs('park')} value={l.park||''} list="listing-park-options" readOnly={parkOnly} onChange={e=>onPark(e.target.value)} placeholder="搜索或填写园区名称"/><datalist id="listing-park-options">{parks.filter(p=>p.active&&(!parkOnly||p.name===assignedPark)).map(p=><option key={p.id} value={p.name}/>)}</datalist></>,{required:true,hint:parkOnly?'当前账号管理园区，不能修改归属。':'用于内部房源归属，不向访客公开。'})}
       {field('internal_code','房源编号',<input {...attrs('internal_code')} value={l.internal_code||''} readOnly placeholder="首次保存时自动生成六位编号"/>,{hint:l.internal_code?'编号对外公开，方便客户电话报号；后续编辑保持不变。':'无需填写，保存时自动生成六位数字；发布后向客户展示。'})}
       {!l.unit_split&&l.unit&&<div className="listing-legacy wide"><strong>历史楼栋／房号：{l.unit}</strong><p>原始资料暂保留。填写下方楼栋或房号后将改为分开保存；任一项设为仅后台时，未拆分的原始资料会整体隐藏。</p></div>}
-      {text('building','楼栋','例如：A栋')}{text('floor','楼层','例如：5楼、首层、整栋',{scope:'floor'})}{text('room','房号','例如：501')}
+      {field('building_id','关联楼栋（楼栋导览）',<select id="listing-building_id" value={l.building_id||''} onChange={e=>change('building_id',e.target.value||null)}><option value="">不关联（按园区/楼栋名称自动匹配）</option>{buildings.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select>,{hint:'发布后自动在「楼栋导览」对应楼层生成这套空置房源；下架时自动隐藏。'})}
+      {text('building','楼栋 / 栋号','例如：1栋，不分栋留空')}{text('floor','楼层','例如：5楼、首层、整栋',{scope:'floor'})}{text('room','房号','例如：501')}
     </Section>
     <Section id="cost" title="租赁费用与条款" description="租金、物业费分开填写，每月费用自动汇总。">
       {number('price','租金单价','元/㎡·月','留空表示面议')}{number('fee','物业费单价','元/㎡·月','留空待确认，免费填0')}{number('owner_floor_price','业主底价','元/㎡·月','仅用于内部参考')}{text('payment_terms','支付方式','例如：押二付三，也可手动填写')}{text('free_rent_period','免租期','例如：1个月、可谈')}{yesno('has_agent_fee','中介费')}

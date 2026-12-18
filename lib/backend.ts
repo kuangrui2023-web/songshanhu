@@ -6,6 +6,7 @@ export type LiveListing = {
   region?: '北部'|'中部'|'南部'|'生态园'|'大朗'|'寮步'|'大岭山'|'东城'|'南城'|null;
   unit: string | null;
   building?: string | null;
+  building_id?: string | null;
   room?: string | null;
   unit_split?: boolean;
   payment_terms?: string | null;

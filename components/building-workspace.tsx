@@ -29,6 +29,9 @@ type Props = {
 
 const detail = (e: unknown) => (e instanceof Error ? e.message : '操作未完成，请重试。');
 const statusLabel = (status: BuildingUnit['status']) => status === 'occupied' ? '已租（前台按企业记录展示）' : status === 'reserved' ? '预留' : '空置';
+/** 单元全称：3栋2单元12F · 1201；不分栋时只显示 12F · 1201。 */
+const unitLabel = (unit: Pick<BuildingUnit, 'tower' | 'unit' | 'floor' | 'room'>) =>
+  `${unit.tower ? `${unit.tower}栋` : ''}${unit.unit ? `${unit.unit}单元` : ''}${unit.floor}${unit.room ? ` · ${unit.room}` : '（整层）'}`;
 
 export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canDelete, canAssign, buildingOnly = false }: Props) {
   const [list, setList] = useState<Building[]>([]);
@@ -131,13 +134,13 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
       const saved = await saveBuildingUnit(unitEditing);
       await refresh();
       setUnitEditing(null);
-      setMessage(`${saved.floor}${saved.room ? ' · ' + saved.room : '（整层）'} 已保存。`);
+      setMessage(`${unitLabel(saved)} 已保存。`);
     } catch (e) { setError(detail(e)); }
     finally { lock(false); }
   }
 
   async function removeUnit(unit: BuildingUnit) {
-    if (!window.confirm(`删除 ${unit.floor}${unit.room ? ' · ' + unit.room : ''} 这条单元记录？`)) return;
+    if (!window.confirm(`删除 ${unitLabel(unit)} 这条单元记录？`)) return;
     lock(true); setError(''); setMessage('');
     try {
       await deleteBuildingUnit(unit.id);
@@ -149,11 +152,11 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
 
   function downloadTemplate() {
     downloadCsv('空置单元导入模板.csv', [...UNIT_IMPORT_COLUMNS], [
-      ['12F', '1201', '120', '35', '8', '南', '精装', '空置', '采光好，可随时看房'],
-      ['12F', '1202', '86', '33', '8', '东南', '简装', '空置', ''],
-      ['15F', '', '680', '28', '6', '', '毛坯', '空置', '整层，可分割'],
+      ['3', '2', '12F', '1201', '120', '35', '8', '南', '精装', '空置', '采光好，可随时看房'],
+      ['3', '2', '12F', '1202', '86', '33', '8', '东南', '简装', '空置', ''],
+      ['3', '', '15F', '', '680', '28', '6', '', '毛坯', '空置', '整层，可分割'],
     ]);
-    setMessage('模板已下载。楼层写法请统一，例如 12F、12楼 或 B1；房号留空表示整层。');
+    setMessage('模板已下载。楼层写法请统一，例如 12F、12楼 或 B1；房号留空表示整层；不分栋时「栋」「单元」留空。');
   }
 
   function exportUnits() {
@@ -184,7 +187,7 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
 
   async function confirmImport() {
     if (!preview || !unitBuilding || busy) return;
-    const existing = new Map(buildingUnits(unitBuilding.id).filter((unit) => unit.room).map((unit) => [unitKey(unit.floor, unit.room), unit]));
+    const existing = new Map(buildingUnits(unitBuilding.id).filter((unit) => unit.room).map((unit) => [unitKey(unit.tower, unit.unit, unit.floor, unit.room), unit]));
     if (importMode === 'replace' && !window.confirm(`先清空「${unitBuilding.name}」现有的 ${buildingUnits(unitBuilding.id).length} 条单元，再导入 ${preview.units.length} 条？这会删除现有记录，确定继续？`)) return;
     lock(true); setError(''); setMessage('');
     try {
@@ -194,7 +197,7 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
       let duplicated = 0;
       for (const row of preview.units) {
         const { __row, ...data } = row;
-        const hit = importMode === 'merge' && data.room ? existing.get(unitKey(data.floor, data.room)) : undefined;
+        const hit = importMode === 'merge' && data.room ? existing.get(unitKey(data.tower, data.unit, data.floor, data.room)) : undefined;
         if (hit) updates.push({ ...data, id: hit.id });
         else inserts.push(data);
       }
@@ -219,7 +222,7 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
   /* ---------------- 导入预览 ---------------- */
   if (preview && unitBuilding) {
     const existingUnits = buildingUnits(unitBuilding.id);
-    const conflict = preview.units.filter((unit) => unit.room && existingUnits.some((row) => unitKey(row.floor, row.room) === unitKey(unit.floor, unit.room))).length;
+    const conflict = preview.units.filter((unit) => unit.room && existingUnits.some((row) => unitKey(row.tower, row.unit, row.floor, row.room) === unitKey(unit.tower, unit.unit, unit.floor, unit.room))).length;
     const blocked = preview.issues.filter((issue) => issue.blocking);
     const warnings = preview.issues.filter((issue) => !issue.blocking);
     const occupied = preview.units.filter((unit) => unit.status === 'occupied').length;
@@ -243,9 +246,11 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
         </div>
         <div className="visitor-table-scroll" style={{ maxHeight: '50vh', overflow: 'auto', marginTop: 16 }}>
           <table className="visitor-table">
-            <thead><tr><th>行</th><th>楼层</th><th>房号</th><th>面积</th><th>租金</th><th>物业费</th><th>状态</th><th>备注</th></tr></thead>
+            <thead><tr><th>行</th><th>栋 / 单元</th><th>楼层</th><th>房号</th><th>面积</th><th>租金</th><th>物业费</th><th>状态</th><th>备注</th></tr></thead>
             <tbody>{preview.units.slice(0, 200).map((unit) => <tr key={unit.__row}>
-              <td data-nowrap>{unit.__row}</td><td data-nowrap>{unit.floor}</td><td>{unit.room || '整层'}</td>
+              <td data-nowrap>{unit.__row}</td>
+              <td data-nowrap>{unit.tower || unit.unit ? `${unit.tower ? `${unit.tower}栋` : ''}${unit.unit ? `${unit.unit}单元` : ''}` : '—'}</td>
+              <td data-nowrap>{unit.floor}</td><td>{unit.room || '整层'}</td>
               <td data-nowrap>{unit.area == null ? '—' : `${unit.area}㎡`}</td><td data-nowrap>{unit.rent == null ? '面议' : unit.rent}</td>
               <td data-nowrap>{unit.fee == null ? '—' : unit.fee}</td><td data-nowrap>{statusLabel(unit.status)}</td><td>{unit.note || '—'}</td>
             </tr>)}</tbody>
@@ -268,6 +273,7 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
           <label>所属片区<input list="building-region-options" value={text('region')} onChange={(e) => set('region', e.target.value || null)} maxLength={120} placeholder="例如 松山湖北部"/><datalist id="building-region-options">{regionOptions.map((name) => <option key={name} value={name}/>)}</datalist></label>
           <label>详细地址<input value={text('address')} onChange={(e) => set('address', e.target.value || null)} maxLength={300}/></label>
           <label>总楼层数<input type="number" min="1" max="200" value={text('floors_count')} onChange={(e) => set('floors_count', e.target.value === '' ? null : Number(e.target.value))}/></label>
+          <label>包含楼栋（分栋）<input value={editing.towers.join('、')} onChange={(e) => set('towers', e.target.value.split(/[、,，;；\s]+/).map((s) => s.trim()).filter(Boolean))} placeholder="1、2、3；不分栋就留空"/><small>一个楼栋记录里有多栋时填写，例如「3栋」「4栋」就写 3、4。前台会按栋显示切换标签。</small></label>
           {canAssign && <label>楼栋负责人<select value={editing.manager_id || ''} onChange={(e) => set('manager_id', e.target.value || null)}><option value="">暂不指定</option>{managers.map((admin) => <option key={admin.user_id} value={admin.user_id}>{admin.display_name || admin.email}</option>)}</select><small>{managers.length ? '只有被指定的负责人能维护这栋楼；超级管理员和全园区管理员不受限制。' : '还没有楼栋管理员账号。请先到「设置 → 管理员账号」新增，管理范围选「楼栋管理员」。'}</small></label>}
           <label>排序（数字越小越靠前）<input type="number" value={text('sort_order')} onChange={(e) => set('sort_order', e.target.value === '' ? 0 : Number(e.target.value))}/></label>
           <label className="admin-check"><input type="checkbox" checked={editing.published} onChange={(e) => set('published', e.target.checked)}/> 在首页展示这栋楼</label>
@@ -316,6 +322,8 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
         <div className="workspace-card-heading"><h2>{unitEditing.id ? '编辑单元' : '新增单元'}</h2><button type="button" disabled={busy} onClick={() => setUnitEditing(null)}><X size={16}/> 取消</button></div>
         <fieldset className="admin-fields" disabled={busy}>
           <div className="admin-form-grid">
+            <label>栋<input list="unit-tower-options" value={text('tower')} onChange={(e) => set('tower', e.target.value || null)} maxLength={20} placeholder="3；不分栋留空"/><datalist id="unit-tower-options">{unitBuilding.towers.map((tower) => <option key={tower} value={tower}/>)}</datalist></label>
+            <label>单元<input value={text('unit')} onChange={(e) => set('unit', e.target.value || null)} maxLength={20} placeholder="2；不分单元留空"/></label>
             <label>楼层<span aria-hidden="true">*</span><input required value={text('floor')} onChange={(e) => set('floor', e.target.value)} maxLength={30} placeholder="12F / 12楼 / B1"/><small>排序会自动识别数字；同一栋楼请统一写法。</small></label>
             <label>房号<input value={text('room')} onChange={(e) => set('room', e.target.value || null)} maxLength={60} placeholder="1201；留空表示整层"/></label>
             <label>面积（㎡）<input type="number" min="0" step="0.01" value={text('area')} onChange={(e) => set('area', e.target.value === '' ? null : Number(e.target.value))}/></label>
@@ -335,8 +343,9 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
         <div className="workspace-card-heading"><h2>空置单元</h2><span className="workspace-help">共 {rows.length} 条 · 空置 {vacant.length} 条{vacant.length ? ` · 合计 ${area.toFixed(2).replace(/\.00$/, '')}㎡` : ''}</span></div>
         {rows.length === 0 ? <div className="admin-empty">还没有单元。点「导入空置清单」批量导入，或「新增单元」逐条录入。导入前可先下载模板。</div> : <div className="visitor-table-scroll" style={{ maxHeight: '60vh', overflow: 'auto' }}>
           <table className="visitor-table">
-            <thead><tr><th>楼层</th><th>房号</th><th>面积</th><th>租金</th><th>物业费</th><th>朝向 / 装修</th><th>状态</th><th>备注</th><th>操作</th></tr></thead>
+            <thead><tr><th>栋 / 单元</th><th>楼层</th><th>房号</th><th>面积</th><th>租金</th><th>物业费</th><th>朝向 / 装修</th><th>状态</th><th>备注</th><th>操作</th></tr></thead>
             <tbody>{rows.map((unit) => <tr key={unit.id}>
+              <td data-nowrap>{unit.tower || unit.unit ? `${unit.tower ? `${unit.tower}栋` : ''}${unit.unit ? `${unit.unit}单元` : ''}` : '—'}</td>
               <td data-nowrap>{unit.floor}{unit.floor_no === null && <small>无法识别层数</small>}</td>
               <td>{unit.room || '整层'}</td>
               <td data-nowrap>{unit.area == null ? '—' : `${unit.area}㎡`}</td>
@@ -375,7 +384,7 @@ export function BuildingWorkspace({ parks, assignedPark, onBusy, canCreate, canD
           <tbody>{list.map((building) => {
             const own = buildingUnits(building.id);
             return <tr key={building.id}>
-              <td>{building.name}{building.address && <small>{building.address}</small>}{canAssign && <small>{building.manager_id ? `负责人：${managers.find((admin) => admin.user_id === building.manager_id)?.display_name || managers.find((admin) => admin.user_id === building.manager_id)?.email || '已指定'}` : '负责人：未指定'}</small>}</td>
+              <td>{building.name}{building.towers.length > 0 && <small>分栋：{building.towers.map((tower) => `${tower}栋`).join('、')}</small>}{building.address && <small>{building.address}</small>}{canAssign && <small>{building.manager_id ? `负责人：${managers.find((admin) => admin.user_id === building.manager_id)?.display_name || managers.find((admin) => admin.user_id === building.manager_id)?.email || '已指定'}` : '负责人：未指定'}</small>}</td>
               <td>{building.region || '—'}</td>
               <td data-nowrap>{building.floors_count ? `${building.floors_count} 层` : '—'}</td>
               <td data-nowrap>{own.filter((unit) => unit.status === 'vacant').length} 条{own.length > 0 && <small>共录入 {own.length} 条</small>}</td>

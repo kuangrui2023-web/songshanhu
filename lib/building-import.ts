@@ -1,15 +1,17 @@
 import type { BuildingUnitInput } from "./buildings";
-import { normalizeUnit, unitKey } from "./buildings";
+import { cleanTower, normalizeUnit, unitKey } from "./buildings";
 import type { RowIssue } from "./company-import";
 
 export const UNIT_IMPORT_COLUMNS = [
-  "楼层", "房号", "面积(㎡)", "租金(元/㎡·月)", "物业费(元/㎡·月)",
+  "栋", "单元", "楼层", "房号", "面积(㎡)", "租金(元/㎡·月)", "物业费(元/㎡·月)",
   "朝向", "装修", "状态", "备注",
 ] as const;
 
 const ALIASES: Record<string, string[]> = {
+  tower: ["栋", "栋号", "楼栋号", "第几栋", "座", "楼座"],
+  unit: ["单元", "单元号"],
   floor: ["楼层", "所在楼层", "层数", "层"],
-  room: ["房号", "房间号", "单元", "门牌"],
+  room: ["房号", "房间号", "门牌"],
   area: ["面积(㎡)", "面积（㎡）", "面积", "建筑面积"],
   rent: ["租金(元/㎡·月)", "租金（元/㎡·月）", "租金单价", "租金", "单价"],
   fee: ["物业费(元/㎡·月)", "物业费（元/㎡·月）", "物业费", "管理费"],
@@ -75,13 +77,15 @@ export function parseUnitSheet(table: string[][], buildingId: string): ParsedUni
     const get = (key: string) => (key in index ? String(cells[index[key]] ?? "").trim() : "");
     const floor = get("floor");
     const room = get("room");
+    const tower = cleanTower(get("tower"));
+    const unit = cleanTower(get("unit"));
     if (!floor && !room && !get("area")) return; // 空行
     if (!floor) {
       issues.push({ row: rowNo, field: "楼层", message: "楼层不能为空，这一行不会导入。", blocking: true });
       return;
     }
     if (room) {
-      const key = unitKey(floor, room);
+      const key = unitKey(tower, unit, floor, room);
       if (seen.has(key)) {
         issues.push({ row: rowNo, field: "房号", message: "本文件内与前面的行楼层、房号重复，这一行不会导入。", blocking: true });
         return;
@@ -97,6 +101,8 @@ export function parseUnitSheet(table: string[][], buildingId: string): ParsedUni
       building_id: buildingId,
       floor,
       floor_no: null,
+      tower,
+      unit,
       room: room || null,
       area,
       rent: cleanNumber(get("rent")),
@@ -116,7 +122,7 @@ export function parseUnitSheet(table: string[][], buildingId: string): ParsedUni
 export function unitCsvRows(list: BuildingUnitInput[]): string[][] {
   const statusText = (status: BuildingUnitInput["status"]) => status === "occupied" ? "已租" : status === "reserved" ? "预留" : "空置";
   return list.map((unit) => [
-    unit.floor, unit.room || "", unit.area == null ? "" : String(unit.area),
+    unit.tower || "", unit.unit || "", unit.floor, unit.room || "", unit.area == null ? "" : String(unit.area),
     unit.rent == null ? "" : String(unit.rent), unit.fee == null ? "" : String(unit.fee),
     unit.orientation || "", unit.decoration || "", statusText(unit.status), unit.note || "",
   ]);

@@ -55,7 +55,7 @@
     const timeout=new AbortController(),abort=()=>timeout.abort();
     signal?.addEventListener('abort',abort,{once:true});
     if(signal?.aborted)abort();
-    const timer=setTimeout(abort,55000);
+    const timer=setTimeout(abort,20000);
     try{
       if(isContactQuestion(query)){
         onStage('researching');

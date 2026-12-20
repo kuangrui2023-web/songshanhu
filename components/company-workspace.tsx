@@ -262,13 +262,41 @@ export function CompanyWorkspace({ parks, assignedPark, parkOnly, buildingOnly =
     const inserts: CompanyInput[] = [];
     const updates: CompanyInput[] = [];
     let duplicated = 0;
+    const buildingLookup = new Map(buildings.map(b => [String(b.name || '').trim().toLowerCase(), b.id]));
+    const fields = new Set(preview.presentFields || []);
+    const updatableFields: (keyof CompanyInput)[] = ['name', 'park', 'building', 'tower', 'unit', 'room', 'floor', 'industry', 'status', 'established_on', 'registered_capital', 'social_insurance_count', 'legal_representative', 'phone', 'email', 'unified_code', 'address', 'business_scope', 'website', 'tags', 'employee_band'];
     for (const row of preview.companies) {
       const { __row, ...data } = row;
       const hit = existing.get(companyKey(data.name, data.park));
+      const resolvedBuildingId = buildingLookup.get(String(data.building || '').trim().toLowerCase()) || null;
       if (hit) {
-        if (mode === 'update') updates.push({ ...data, id: hit.id });
-        else duplicated++;
-      } else inserts.push(data);
+        if (mode === 'update') {
+          const sameBuilding = String(data.building || '').trim().toLowerCase() === String(hit.building || '').trim().toLowerCase();
+          // 更新模式：系统维护字段（楼栋关联、入驻状态、现址登记/回访日期、发布状态）不能被文件里的空值覆盖
+          const merged: CompanyInput = {
+            ...data,
+            id: hit.id,
+            building_id: resolvedBuildingId || (sameBuilding ? hit.building_id : null),
+            tenancy_status: hit.tenancy_status,
+            moved_in_on: hit.moved_in_on,
+            moved_out_on: hit.moved_out_on,
+            verified_on: hit.verified_on,
+            address_since: hit.address_since,
+            address_since_source: hit.address_since_source,
+            address_since_note: hit.address_since_note,
+            lease_review_on: hit.lease_review_on,
+            published: hit.published,
+            source: hit.source || data.source,
+          };
+          // 文件里没有出现的列保持库里原值，避免把已有行业/电话/标签等清空
+          for (const key of updatableFields) {
+            if (!fields.has(key)) (merged as unknown as Record<string, unknown>)[key] = (hit as unknown as Record<string, unknown>)[key];
+          }
+          // 标签列留空时保留「集群注册」等系统标签，避免集群注册企业重新刷屏楼层
+          if (fields.has('tags') && (!merged.tags || merged.tags.length === 0) && hit.tags.includes('集群注册')) merged.tags = hit.tags;
+          updates.push(merged);
+        } else duplicated++;
+      } else inserts.push({ ...data, building_id: resolvedBuildingId });
     }
     if (!inserts.length && !updates.length) {
       setError(`这 ${preview.companies.length} 条都已在库里（同名同园区），没有需要写入的数据。`);

@@ -6,7 +6,7 @@ import { sitePath } from "@/lib/site-path";
 export default function Home() {
   const destination = sitePath("/experience/");
   useEffect(() => { window.location.replace(destination + window.location.search); }, [destination]);
-  return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "#1677ff" }}>
+  return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "#0B5C43" }}>
     <a href={destination}>正在打开松山湖产业空间…</a>
   </main>;
 }

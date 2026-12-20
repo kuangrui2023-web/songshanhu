@@ -1,0 +1,30 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /listing/
+Disallow: /me/
+Disallow: /parks/
+Disallow: /map/
+Disallow: /industry/
+
+# 公开找房页面允许 AI 搜索与引用爬虫访问
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://www.dgpark.cn/sitemap.xml

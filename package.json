@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/generate-config.mjs",
-    "build": "next build"
+    "build": "next build",
+    "postbuild": "node scripts/prerender-seo.mjs"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

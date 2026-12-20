@@ -130,13 +130,15 @@ export async function loadCompanies(): Promise<Company[]> {
   // 否则「未归楼」池和导出都会漏数据。
   const pageSize = 1000;
   const all: Company[] = [];
+  const seen = new Set<string>();
   for (let from = 0; ; from += pageSize) {
+    // 用不可变的 created_at + id 排序，避免回访补抓批量更新 updated_at 时 Range 分页出现重复/漏行
     const response = await fetch(
-      `${backendUrl}/rest/v1/companies?select=*&order=updated_at.desc,id.asc`,
+      `${backendUrl}/rest/v1/companies?select=*&order=created_at.desc,id.asc`,
       { headers: { ...headers(token), Range: `${from}-${from + pageSize - 1}` }, cache: "no-store" },
     );
     const rows = await parseResponse(response) as Company[];
-    all.push(...rows);
+    for (const row of rows) { if (!seen.has(row.id)) { seen.add(row.id); all.push(row); } }
     if (rows.length < pageSize) break;
   }
   return all;

@@ -13,15 +13,15 @@
   --lake: #0E7490;
   --lake-l: #DFF3F9;
   --price: #B0482F;
-  --success: #12805C;
+  --success: #0E6B4D;
   --success-l: #E3F5EE;
-  --warn: #B26A00;
+  --warn: #8A5300;
   --danger: #C0392B;
   --danger-l: #FDECEA;
   --text: #12251C;
   --text-1: #12251C;
   --text-2: #45594F;
-  --text-3: #70857B;
+  --text-3: #5B6E65;
   --line: #E1EAE3;
   --line-2: #D5E0D9;
   --bg: #F6F8F5;
@@ -355,7 +355,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   .home-hero.v2 .searchbar.search-conversation { margin: 0 0 10px; padding: 6px 6px 8px; border-radius: 14px; border-color: transparent; box-shadow: 0 10px 24px rgba(4,28,20,.25); }
   .home-hero.v2 .search-heading { display: none; }
   .home-hero.v2 .search-composer { background: rgba(255,255,255,.97); border-color: transparent; border-radius: 11px; padding: 4px 4px 4px 10px; }
-  .home-hero.v2 .search-composer textarea { min-height: 34px; max-height: 34px; padding: 7px 0; font-size: 12.5px; line-height: 20px; color: var(--text); }
+  .home-hero.v2 .search-composer textarea { min-height: 38px; max-height: 38px; padding: 8px 0; font-size: 16px; line-height: 22px; color: var(--text); }
   .home-hero.v2 .search-composer textarea::placeholder { color: var(--text-3); }
   .home-hero.v2 .search-send { width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 9px; background: var(--primary); }
   .home-hero.v2 .search-send svg { width: 16px; height: 16px; }
@@ -370,7 +370,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   .home-hero.v2 .entry-link-ico { width: 20px; height: 20px; border-radius: 6px; background: rgba(255,255,255,.16); color: #fff; }
   .home-hero.v2 .entry-link-ico svg { width: 12px; height: 12px; }
   .home-hero.v2 .entry-link em { color: rgba(255,255,255,.65); font-size: 10px; margin-left: 4px; }
-  .home-hero.v2 .hero-sub { display: none; }
+  .home-hero.v2 .hero-sub { display: block; margin: 2px 0 0; color: rgba(255,255,255,.82); font-size: 11px; line-height: 1.55; }
+  .home-hero.v2 .search-suggestions .hot-chip { font-size: 11.5px; min-height: 34px; padding: 6px 10px; }
+  .home-hero.v2 .entry-link { font-size: 11.5px; }
+  .home-hero.v2 .entry-link em { font-size: 10.5px; }
+  .field input, .field select, .field textarea, #companySearch, .search-composer textarea { font-size: 16px; }
 
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 12px 2px; }
   .kpi { padding: 10px 12px; gap: 9px; border-radius: 12px; }
@@ -456,3 +460,18 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .floor-pop-badge.listing { background: #fff; color: var(--primary); border: 1px solid #B9E5D2; }
 .floor-pop-actions .ghost { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--text-2); padding-left: 16px; padding-right: 16px; }
 .floor-pop-actions .ghost:hover { border-color: #B9D8C8; color: var(--primary); }
+
+/* ---------------- 细节统一与可访问性补充 ---------------- */
+.sec-more-link { border: 0; background: none; padding: 2px 0; font: inherit; color: var(--primary); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.sec-more-link:hover { color: var(--primary-d); }
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 9999; padding: 10px 14px; border-radius: 10px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.skip-link:focus { left: 12px; }
+/* 房源详情页圆角与新版统一 */
+#view-detail .detail-contact > .btn { border-radius: 10px !important; }
+#view-detail .detail-actions > .btn { border-radius: 12px !important; }
+#view-detail .park-ico { border-radius: 8px !important; }
+#view-detail .gallery-count, #view-detail .gallery-step { border-radius: 999px !important; }
+.sheet-close { border-radius: 50%; }
+@media (max-width: 899px) {
+  .company-card-meta, .building-floor-legend, .floor-pop-note { font-size: 12px; }
+}

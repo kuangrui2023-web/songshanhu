@@ -94,6 +94,16 @@ begin
   if dly < 0 or dly > 10000 then
     raise exception '查询间隔请填 0～10000 毫秒';
   end if;
+  -- 串行化创建，避免两个管理员同时点击产生两条排队任务
+  perform pg_advisory_xact_lock(20261019, 4);
+  -- 本机助手离线超过 30 秒的遗留 running 任务自动回收，避免永久阻塞新任务
+  update public.revisit_jobs rj
+     set status = 'error', ended_at = coalesce(rj.ended_at, now()), exit_code = coalesce(rj.exit_code, -2)
+   where rj.status = 'running'
+     and not exists (
+       select 1 from public.revisit_worker w
+       where w.id = 'local' and w.last_seen > now() - interval '30 seconds'
+     );
   if exists (select 1 from public.revisit_jobs where status in ('queued', 'running')) then
     raise exception '已有补抓任务正在排队或运行，请等待结束或先停止。';
   end if;
@@ -114,14 +124,26 @@ language plpgsql security definer set search_path = public
 as $$
 declare
   j public.revisit_jobs;
+  worker_online boolean;
 begin
   if not public.can_manage_all_parks() then
     raise exception '只有超级管理员或全园区管理员可以停止补抓任务';
   end if;
+  select exists (
+    select 1 from public.revisit_worker
+    where id = 'local' and last_seen > now() - interval '30 seconds'
+  ) into worker_online;
   update public.revisit_jobs
      set stop_requested = true,
-         status = case when status = 'queued' then 'stopped' else status end,
-         ended_at = case when status = 'queued' then now() else ended_at end
+         status = case
+           when status = 'queued' then 'stopped'
+           when status = 'running' and not worker_online then 'stopped'
+           else status
+         end,
+         ended_at = case
+           when status = 'queued' or (status = 'running' and not worker_online) then now()
+           else ended_at
+         end
    where id = p_id and status in ('queued', 'running')
   returning * into j;
   if j.id is null then

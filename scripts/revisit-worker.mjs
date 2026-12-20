@@ -124,9 +124,11 @@ async function claimJob() {
 }
 
 let activeChild = null;
+let activeJobId = null;
 let shuttingDown = false;
 
 async function runJob(job) {
+  activeJobId = job.id;
   console.log(`\n[任务 ${job.id.slice(0, 8)}] 楼栋「${job.building}」` +
     `${job.limit_count > 0 ? ` · 最多 ${job.limit_count} 家` : ""}` +
     `${job.dry_run ? " · 演练模式" : ""}${job.force ? " · 覆盖已填" : ""}`);
@@ -249,19 +251,55 @@ async function runJob(job) {
     }
   }
   console.log(`[任务 ${job.id.slice(0, 8)}] 已结束：${status === "done" ? "完成" : status === "stopped" ? "已停止" : "出错"}`);
+  if (activeJobId === job.id) activeJobId = null;
 }
 
+function markActiveJobStopped() {
+  if (!activeJobId) return;
+  const id = activeJobId;
+  activeJobId = null;
+  void rest(`revisit_jobs?id=eq.${id}`, {
+    method: "PATCH",
+    body: { status: "stopped", stop_requested: true, ended_at: new Date().toISOString() },
+  }).catch(() => {});
+}
 process.on("SIGINT", () => {
   shuttingDown = true;
+  markActiveJobStopped();
   try { activeChild?.kill(); } catch { /* ignore */ }
   console.log("\n正在退出小助手…");
-  setTimeout(() => process.exit(0), 600);
+  setTimeout(() => process.exit(0), 800);
 });
 process.on("SIGTERM", () => {
   shuttingDown = true;
+  markActiveJobStopped();
   try { activeChild?.kill(); } catch { /* ignore */ }
-  setTimeout(() => process.exit(0), 600);
+  setTimeout(() => process.exit(0), 800);
 });
+
+// 启动自检：避免重复双击；清理上次异常退出遗留的 running 任务
+try {
+  const workers = await rest("revisit_worker?id=eq.local&select=last_seen");
+  const lastSeen = workers?.[0]?.last_seen ? new Date(workers[0].last_seen).getTime() : 0;
+  if (lastSeen && Date.now() - lastSeen < 12000) {
+    console.error("本机助手已经在运行，请勿重复双击。请在已打开的黑色窗口操作，或关闭旧窗口后再启动。");
+    process.exit(0);
+  }
+  const stale = await rest("revisit_jobs?status=eq.running&select=id");
+  if (Array.isArray(stale) && stale.length) {
+    await rest("revisit_jobs?status=eq.running", {
+      method: "PATCH",
+      body: { status: "stopped", stop_requested: true, ended_at: new Date().toISOString(), exit_code: -2 },
+    });
+    console.log(`已清理上次异常退出遗留的 ${stale.length} 个运行中任务。`);
+  }
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/42P01|PGRST205/.test(message)) {
+    console.error("数据库还没有创建回访任务表，请先在 Supabase 执行 supabase/revisit_jobs.sql 后再启动。");
+    process.exit(1);
+  }
+}
 
 console.log("================================================");
 console.log(" 企业回访补抓助手已启动");

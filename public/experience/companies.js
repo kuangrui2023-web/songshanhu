@@ -11,7 +11,10 @@
   const state = {
     items: [], loading: false, loaded: false, error: '', errorCode: '',
     kw: '', park: '全部', industry: '全部', limit: PAGE,
+    scopes: {}, scopeLoading: '',
   };
+  // 经营范围字段很长（全部企业约 1.8MB），首屏不拉取，打开企业详情时再按需读取。
+  const LIST_FIELDS = 'id,name,park,building,building_id,room,floor,tower,unit,tenancy_status,industry,status,established_on,established_year,registered_capital,employee_band,legal_representative,phone,email,unified_code,address,website,tags,updated_at';
 
   /* esc / State / render / setView / toast 都是 data.js 与 app.js 里的全局函数，本文件在其后加载 */
 
@@ -33,7 +36,7 @@
     // 否则列表、行业分布和楼栋企业数都会只统计前 1000 家。
     const PAGE_SIZE = 1000;
     const fetchPage = async (from) => {
-      const response = await fetch(base + '/rest/v1/public_companies?select=*&order=name.asc,id.asc', {
+      const response = await fetch(base + '/rest/v1/public_companies?select=' + LIST_FIELDS + '&order=name.asc,id.asc', {
         headers: { apikey: key, Authorization: 'Bearer ' + key, Range: from + '-' + (from + PAGE_SIZE - 1), Prefer: 'count=exact' },
         cache: 'no-store',
         signal: gate.signal,
@@ -85,7 +88,7 @@
   }
 
   function normalize(row) {
-    return {
+    const item = {
       id: row.id,
       name: String(row.name || '').trim(),
       park: row.park || '',
@@ -107,11 +110,14 @@
       email: row.email || '',
       code: row.unified_code || '',
       address: row.address || '',
-      scope: row.business_scope || '',
+      scope: row.business_scope || state.scopes[row.id] || '',
       website: row.website || '',
       tags: Array.isArray(row.tags) ? row.tags.filter(Boolean) : [],
       updatedAt: row.updated_at || '',
     };
+    item.searchKey = [item.name, item.industry, item.address, item.building, item.floor, item.room, item.park, item.legal, item.tags.join(' ')]
+      .join(' ').toLowerCase();
+    return item;
   }
 
   /* ---------------- 小工具 ---------------- */
@@ -141,14 +147,16 @@
     return (clean || name).slice(0, 2);
   }
   const ONLINE = ['存续', '在业', '迁入'];
+  // 首页片区筛选值是「北部」等公开片区，企业表里是「松山湖北部」，比较时去掉「松山湖」前缀
+  const regionKey = value => String(value || '').trim().replace(/^松山湖(?:市|高新区)?/, '');
+  const samePark = (park, filter) => filter === '全部' || park === filter || (regionKey(park) && regionKey(park) === regionKey(filter));
 
   function matches(item) {
     if (state.park !== '全部' && item.park !== state.park) return false;
     if (state.industry !== '全部' && item.industry !== state.industry) return false;
     const k = state.kw.trim().toLowerCase();
     if (!k) return true;
-    return [item.name, item.industry, item.address, item.building, item.floor, item.room, item.park, item.legal, (item.tags || []).join(' ')]
-      .some(value => String(value || '').toLowerCase().includes(k));
+    return (item.searchKey || '').includes(k);
   }
   const visible = () => state.items.filter(matches);
 
@@ -193,6 +201,21 @@
     </button>`;
   }
 
+  /* 首页展示企业按天轮换，3441 家企业都有机会露出 */
+  function pickDaily(list, count) {
+    if (list.length <= count) return list;
+    const now = new Date();
+    let seed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+    const picks = [];
+    const used = new Set();
+    const step = Math.max(1, Math.floor(list.length / count));
+    for (let i = 0; picks.length < count && i < list.length * 2; i++) {
+      const idx = (seed + i * step + (i * i * 7)) % list.length;
+      if (!used.has(idx)) { used.add(idx); picks.push(list[idx]); }
+    }
+    return picks;
+  }
+
   /* ---------------- 首页板块 ---------------- */
   function homeSection() {
     if (state.error) return '';
@@ -203,7 +226,7 @@
 
     // 首页跟随「片区」筛选：选了松山湖北部就只看这个片区的企业
     const parkFilter = (State && State.filters && State.filters.park && State.filters.park !== '全部') ? State.filters.park : '全部';
-    const scope = state.items.filter(item => parkFilter === '全部' || item.park === parkFilter);
+    const scope = state.items.filter(item => samePark(item.park, parkFilter));
     if (!scope.length) return '';
     const top = industries(scope).slice(0, 4);
     const area = [...new Set(scope.map(item => item.building).filter(Boolean))];
@@ -222,7 +245,7 @@
       <div class="company-industry-chips">
         ${top.map(([name, count]) => `<button type="button" data-act="companies:industry" data-v="${esc(name)}">${esc(shortIndustry(name))} ${count}</button>`).join('')}
       </div>
-      <div class="company-home-list">${scope.slice(0, 3).map(card).join('')}</div>
+      <div class="company-home-list">${pickDaily(scope, 3).map(card).join('')}</div>
       <button type="button" class="company-home-more" data-act="open:companies">浏览企业名录 ›</button>
     </section>`;
   }
@@ -303,6 +326,28 @@
   }
 
   /* ---------------- 详情页 ---------------- */
+  async function ensureScope(id) {
+    if (!id || Object.prototype.hasOwnProperty.call(state.scopes, id)) return;
+    if (!base || !key) return;
+    state.scopeLoading = id;
+    try {
+      const response = await fetch(base + '/rest/v1/public_companies?select=business_scope&id=eq.' + encodeURIComponent(id), {
+        headers: { apikey: key, Authorization: 'Bearer ' + key },
+        cache: 'no-store',
+      });
+      if (response.ok) {
+        const rows = await response.json();
+        state.scopes[id] = (Array.isArray(rows) && rows[0] && rows[0].business_scope) || '';
+        const item = state.items.find(entry => entry.id === id);
+        if (item) item.scope = state.scopes[id];
+      }
+    } catch { /* 经营范围补读失败不影响详情展示 */ }
+    finally {
+      if (state.scopeLoading === id) state.scopeLoading = '';
+      if (State.view === 'company' && State.params.companyId === id && typeof render === 'function') render();
+    }
+  }
+
   function renderCompany() {
     const id = State && State.params ? State.params.companyId : '';
     const item = state.items.find(entry => entry.id === id);
@@ -346,7 +391,7 @@
       <div class="company-mask-note">为保护企业隐私，法人姓名、电话、邮箱与统一社会信用代码均已打码。需要联系该企业，请由招商顾问协助对接。</div>
 
       ${item.tags.length ? `<div class="company-section"><h3>企业标签</h3><p>${esc(item.tags.join('、'))}</p></div>` : ''}
-      ${item.scope ? `<div class="company-section"><h3>经营范围</h3><p>${esc(item.scope)}</p></div>` : ''}
+      ${item.scope ? `<div class="company-section"><h3>经营范围</h3><p>${esc(item.scope)}</p></div>` : (state.scopeLoading === item.id ? '<div class="company-section"><h3>经营范围</h3><p>正在读取…</p></div>' : '')}
 
       <div class="company-cta">
         <button type="button" class="pri" data-act="company:contact" data-name="${esc(item.name)}">联系招商顾问</button>
@@ -373,7 +418,7 @@
   }
   function cell(value) {
     let text = value == null ? '' : String(value);
-    if (/^[=+\-@]/.test(text)) text = "'" + text; // 防 CSV 公式注入
+    if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text; // 防 CSV 公式注入
     return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
   }
   function exportCsv() {
@@ -407,6 +452,10 @@
         if (State.view === 'home' && State.filters && State.filters.park) {
           const park = State.filters.park;
           if (park === '全部' || state.items.some(item => item.park === park)) state.park = park;
+          else {
+            const matched = [...new Set(state.items.map(item => item.park).filter(Boolean))].find(name => samePark(name, park));
+            state.park = matched || '全部';
+          }
         }
         if (typeof setView === 'function') setView('companies', true);
         break;
@@ -414,6 +463,7 @@
         const id = el.dataset.id;
         if (!id) return;
         State.params.companyId = id;
+        void ensureScope(id);
         if (typeof setView === 'function') setView('company', true);
         break;
       }
@@ -456,20 +506,22 @@
     }
   });
 
-  function onSearchInput(event) {
+  let searchTimer = 0;
+  function onSearchInput(event, immediate) {
     if (event.target.id !== 'companySearch') return;
     state.kw = event.target.value || '';
     state.limit = PAGE;
-    paint();
+    clearTimeout(searchTimer);
+    if (immediate) paint();
+    else searchTimer = setTimeout(paint, 120);
   }
-  document.addEventListener('input', onSearchInput);
-  document.addEventListener('search', onSearchInput); // 点输入框里的 × 清空时触发
+  document.addEventListener('input', e => onSearchInput(e, false));
+  document.addEventListener('search', e => onSearchInput(e, true)); // 点输入框里的 × 清空时立即刷新
 
   /* ---------------- 对外 ---------------- */
   window.SiteCompanies = { load, homeSection, state };
   window.renderCompanies = renderCompanies;
   window.renderCompany = renderCompany;
 
-  // 首屏就开始拉，首页板块不用等用户点进名录
-  void load(false);
+  // 改为按需加载：由 app.js 在首页 / 名录 / 企业详情 / 楼栋页渲染时触发，房源详情页不再下载企业数据
 })();

@@ -32,16 +32,23 @@ function toast(msg, ms) {
 function dialog(opts) {
   const o = opts || {};
   const mask = $('#dialogMask'), box = $('#dialog');
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', o.title || '提示');
   box.innerHTML = `
-    <div class="dialog-title">${esc(o.title || '提示')}</div>
+    <h2 class="dialog-title" id="dialogTitle">${esc(o.title || '提示')}</h2>
     ${o.text ? `<div class="dialog-text">${esc(o.text)}</div>` : ''}
     <div class="dialog-ops">
       ${o.cancelText === '' ? '' : `<button type="button" data-act="dlg:cancel">${esc(o.cancelText || '取消')}</button>`}
       <button type="button" class="${o.danger ? 'dan' : 'pri'}" data-act="dlg:ok">${esc(o.okText || '确定')}</button>
     </div>`;
   mask.classList.add('show');
-  const close = () => mask.classList.remove('show');
-  box.querySelector('[data-act="dlg:ok"]').onclick = () => { close(); o.onOk && o.onOk(); };
+  const onKey = event => { if (event.key === 'Escape') { event.preventDefault(); close(); } };
+  const close = () => { mask.classList.remove('show'); mask.removeEventListener('keydown', onKey); };
+  mask.addEventListener('keydown', onKey);
+  const ok = box.querySelector('[data-act="dlg:ok"]');
+  ok.onclick = () => { close(); o.onOk && o.onOk(); };
+  if (ok) ok.focus({ preventScroll: true });
   const c = box.querySelector('[data-act="dlg:cancel"]');
   if (c) c.onclick = close;
 }

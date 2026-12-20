@@ -32,7 +32,7 @@
   --background: #f3f2ef; --foreground: #22201c; --card: #fff; --card-foreground: #22201c;
   --popover: #fff; --popover-foreground: #22201c; --primary: #0f5132; --primary-foreground: #fff;
   --secondary: #f5f3ed; --secondary-foreground: #17633d; --muted: #f3f2ef;
-  --muted-foreground: #969084; --accent: #f5f3ed; --accent-foreground: #17633d;
+  --muted-foreground: #6F6A5F; --accent: #f5f3ed; --accent-foreground: #17633d;
   --destructive: #da3b35; --border: #eae9e6; --input: #eae9e6; --ring: #17633d; --radius: .875rem;
 }
 @theme inline {
@@ -446,6 +446,7 @@ footer { padding: 24px 38px 35px; color: #a39e94; font-size: 12px; text-align: c
   --adm-bg:#f6f3ea; --adm-card:#fff;
   --adm-green:#0f5132; --adm-green-d:#0a3d26; --adm-green-l:#e7efe7;
   --adm-gold:#a9814a; --adm-gold-l:#f3ebdd;
+  --danger:#C0392B; --danger-l:#FDECEA;
   background:var(--adm-bg); color:var(--adm-ink);
 }
 .admin-shell h1,.admin-shell h2,.admin-shell h3,.admin-topbar-title{

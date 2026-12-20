@@ -250,7 +250,8 @@ export async function deleteBuildingUnit(id: string) {
 
 export async function deleteBuildingUnitsOfBuilding(buildingId: string) {
   const token = await accessToken();
-  const response = await fetch(`${backendUrl}/rest/v1/building_units?building_id=eq.${encodeURIComponent(buildingId)}`, {
+  // 只清空手工录入的单元；由在租房源自动同步（listing_id 非空）的单元必须保留
+  const response = await fetch(`${backendUrl}/rest/v1/building_units?building_id=eq.${encodeURIComponent(buildingId)}&listing_id=is.null`, {
     method: "DELETE",
     headers: headers(token),
   });

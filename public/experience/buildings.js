@@ -10,7 +10,7 @@
 
   const state = {
     buildings: [], units: [], loading: false, loaded: false,
-    error: '', errorCode: '',
+    error: '', errorCode: '', homeExpanded: false,
   };
 
   /* ---------------- 数据 ---------------- */
@@ -106,6 +106,10 @@
   function companiesLoading() {
     const box = window.SiteCompanies && window.SiteCompanies.state;
     return Boolean(box && box.loading && !box.items.length);
+  }
+  function companiesFailed() {
+    const box = window.SiteCompanies && window.SiteCompanies.state;
+    return Boolean(box && box.error && !box.items.length);
   }
   /** 集群注册：同一间办公室登记几十家公司，人并不在楼内办公，不参与楼层导览 */
   function isClusterCompany(item) {
@@ -210,16 +214,22 @@
   function homeSection() {
     if (!state.buildings.length) {
       if (state.loading) return `<section class="building-home" aria-live="polite"><div class="building-home-head"><h2>楼栋导览</h2></div><p class="building-note">正在读取楼栋资料…</p></section>`;
+      if (state.error) return `<section class="building-home" aria-live="polite"><div class="building-home-head"><h2>楼栋导览</h2></div><p class="building-note" role="alert">暂时无法读取楼栋资料，请检查网络后重试。 <button type="button" class="result-reset" data-act="building:retry">重新加载</button></p></section>`;
       return '';
     }
+    // 有空置办公室的楼栋排前面；默认先展示 6 栋，避免 14 张卡片把在租房源挤到两屏之外
+    const vacantCount = (b) => buildingUnits(b).filter((u) => u.status === 'vacant').length;
+    const ordered = state.buildings.slice().sort((a, b) => vacantCount(b) - vacantCount(a) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'zh'));
+    const shown = state.homeExpanded ? ordered : ordered.slice(0, 6);
     return `<section class="building-home" aria-labelledby="buildingHomeTitle">
       <div class="building-home-head">
         <div><h2 id="buildingHomeTitle">楼栋导览</h2><p>点进一栋楼，看每层已入驻的企业和空置办公室。</p></div>
         <span class="building-home-count">${state.buildings.length} 栋</span>
       </div>
       <div class="building-home-grid ${state.buildings.length === 1 ? 'is-single' : ''}">
-        ${state.buildings.map(homeCard).join('')}
+        ${shown.map(homeCard).join('')}
       </div>
+      ${ordered.length > 6 ? `<button type="button" class="building-home-more" data-act="building:more">${state.homeExpanded ? '收起楼栋列表' : `展开全部 ${ordered.length} 栋楼`}</button>` : ''}
     </section>`;
   }
 
@@ -227,11 +237,13 @@
     const companies = buildingCompanies(building);
     const units = buildingUnits(building).filter((unit) => unit.status === 'vacant' || unit.status === 'reserved');
     const vacant = units.filter((unit) => unit.status === 'vacant');
+    const minRent = vacant.map((unit) => unit.rent).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b)[0];
     const cover = safeUrl(building.coverUrl);
     const pending = companiesLoading();
+    const failed = companiesFailed();
     return `<button type="button" class="building-card" data-act="open:building" data-id="${esc(building.id)}" aria-label="查看 ${esc(building.name)} 的楼层导览">
       <span class="building-card-media ${cover ? 'has-photo' : ''}">
-        ${cover ? `<img src="${esc(cover)}" alt="${esc(building.name)}" loading="lazy">` : `<span class="building-card-fallback" aria-hidden="true"><i>${esc(initial(building.name))}</i><em>${esc(building.name)}</em></span>`}
+        ${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" decoding="async">` : `<span class="building-card-fallback" aria-hidden="true"><i>${esc(initial(building.name))}</i><em>${esc(building.name)}</em></span>`}
         <span class="building-card-region">${esc(building.region || '松山湖')}</span>
       </span>
       <span class="building-card-body">
@@ -240,9 +252,11 @@
         <span class="building-card-desc">${esc(building.description || '查看每层入驻企业与空置办公室，按楼层快速找到合适位置。')}</span>
         ${building.highlights.length ? `<span class="building-card-tags">${building.highlights.slice(0, 4).map((tag) => `<i>${esc(tag)}</i>`).join('')}</span>` : ''}
         <span class="building-card-stats">
-          <span><b>${pending ? '—' : companies.length}</b><em>家入驻企业</em></span>
+          <span><b>${pending || failed ? '—' : companies.length}</b><em>家入驻企业</em></span>
           <span><b>${vacant.length}</b><em>套空置办公室</em></span>
-          <span><b>${areaText(vacant)}</b><em>空置面积</em></span>
+          ${Number.isFinite(minRent)
+            ? `<span><b>${numberText(minRent)}</b><em>元/㎡·月起</em></span>`
+            : `<span><b>${areaText(vacant)}</b><em>空置面积</em></span>`}
         </span>
         <span class="building-card-open">查看楼层导览 <span aria-hidden="true">→</span></span>
       </span>
@@ -255,8 +269,10 @@
     const building = state.buildings.find((item) => item.id === id);
     if (!building) {
       if (state.loading) return `<div class="building-page"><div class="building-empty" role="status"><div class="spinner" style="margin:40px auto 16px"></div>正在读取楼栋资料…</div></div>`;
+      if (state.error && !state.buildings.length) return `<div class="building-page"><div class="building-empty" role="alert">暂时无法读取楼栋资料，请检查网络后重试。<br><button type="button" class="result-reset" data-act="building:retry">重新加载</button></div></div>`;
       return `<div class="building-page"><div class="building-empty">没有找到这栋楼，可能已下架。<br><button type="button" class="result-reset" data-act="tab" data-v="home">返回首页</button></div></div>`;
     }
+    const companiesError = companiesFailed();
     const allCompanies = buildingCompanies(building);
     const clusterCompanies = buildingClusterCompanies(building);
     const allUnits = buildingUnits(building).filter((unit) => unit.status === 'vacant' || unit.status === 'reserved');
@@ -317,7 +333,7 @@
 
     return `<div class="building-page">
       <div class="building-hero ${cover ? 'has-photo' : ''}">
-        <div class="building-hero-media">${cover ? `<img src="${esc(cover)}" alt="${esc(building.name)}">` : `<span class="building-card-fallback" aria-hidden="true"><i>${esc(initial(building.name))}</i><em>${esc(building.name)}</em></span>`}</div>
+        <div class="building-hero-media">${cover ? `<img src="${esc(cover)}" alt="${esc(building.name)}" decoding="async">` : `<span class="building-card-fallback" aria-hidden="true"><i>${esc(initial(building.name))}</i><em>${esc(building.name)}</em></span>`}</div>
         <div class="building-hero-body">
           <button type="button" class="building-back" data-act="tab" data-v="home">← 返回首页</button>
           <span class="building-hero-kicker">${esc(building.region || '松山湖')}${building.floorsCount ? ' · ' + building.floorsCount + ' 层' : ''}</span>
@@ -326,27 +342,27 @@
           ${building.description ? `<p class="building-hero-desc">${esc(building.description)}</p>` : ''}
           ${building.highlights.length ? `<div class="building-hero-tags">${building.highlights.map((tag) => `<i>${esc(tag)}</i>`).join('')}</div>` : ''}
           <div class="building-hero-stats">
-            <div><b>${pending ? '—' : allCompanies.length}</b><span>家入驻企业</span></div>
+            <div><b>${pending || companiesError ? '—' : allCompanies.length}</b><span>家入驻企业</span></div>
             <div><b>${allVacant.length}</b><span>套空置办公室</span></div>
             <div><b>${areaText(allVacant)}</b><span>空置面积</span></div>
           </div>
           ${towerTabsHtml}
-          <button type="button" class="building-hero-cta" data-act="building:inquiry" data-id="">咨询这栋楼</button>
+          <button type="button" class="building-hero-cta" data-act="building:inquiry" data-id="">预约看这栋楼 / 咨询空置房源</button>
           <div class="building-hero-companies">
             <div class="building-companies-head">
               <h3>入驻企业</h3>
-              <span>${pending ? '读取中…' : (showTabs ? towerLabel(activeTower) + ' · ' : '') + '共 ' + companies.length + ' 家' + (companies.length > (compactList ? 4 : 8) ? ' · 可滚动' : '')}</span>
+              <span>${pending ? '读取中…' : companiesError ? '读取失败' : (showTabs ? towerLabel(activeTower) + ' · ' : '') + '共 ' + companies.length + ' 家' + (companies.length > (compactList ? 4 : 8) ? ' · 可滚动' : '')}</span>
             </div>
             ${companies.length
               ? `<div class="building-company-list" tabindex="0" role="group" aria-label="${esc(building.name)}的入驻企业">${companyList.map((company) => companyItem(company, !showTabs)).join('')}</div>`
-              : `<p class="building-companies-empty">${pending ? '正在读取企业资料…' : '这栋楼暂时没有公开的企业资料，可以点「咨询这栋楼」了解。'}</p>`}
+              : `<p class="building-companies-empty">${companiesError ? '企业资料暂时读取失败。 <button type="button" class="result-reset" data-act="companies:retry">重新加载</button>' : pending ? '正在读取企业资料…' : '这栋楼暂时没有公开的企业资料，可以点「预约看这栋楼」了解。'}</p>`}
             ${clusterCompanies.length ? `<p class="building-cluster-note">另有 ${clusterCompanies.length} 家企业在本楼登记了注册地址（含集群注册），人不在楼内实际办公，因此不算入驻家数，也不在楼层导览中显示。</p>` : ''}
           </div>
         </div>
       </div>
 
       <div class="building-floor-head">
-        <div><h3>楼层导览</h3><p>鼠标移到格子上看详情；手机上点一下格子。格子里的企业信息已做隐私打码。</p></div>
+        <div><h3>楼层导览</h3><p>点绿色格子看空置办公室的面积和租金；深绿格子是已入驻企业（信息已做隐私处理）。</p></div>
         <div class="building-legend"><span><i class="dot occupied"></i>入驻企业</span><span><i class="dot vacant"></i>空置</span><span><i class="dot reserved"></i>预留</span></div>
       </div>
 
@@ -488,9 +504,11 @@
     const unit = unitId ? findUnit(unitId) : null;
     if (!building) return;
     const target = unit ? [towerText(unit), floorText(parseFloorNo(unit.floor)), roomText(unit) || '（整层）'].filter(Boolean).join(' · ') : '整栋';
+    const vacantUnits = buildingUnits(building).filter((u) => u.status === 'vacant');
+    const vacancySummary = vacantUnits.length ? `（现有 ${vacantUnits.length} 套空置，合计 ${areaText(vacantUnits)}）` : '';
     const content = unit
       ? `我想了解「${building.name}」${target} 的空置办公室${unit.area ? `（${numberText(unit.area)}㎡）` : ''}，请招商顾问与我联系。`
-      : `我想了解「${building.name}」的办公室，请招商顾问与我联系。`;
+      : `我想了解「${building.name}」的办公室${vacancySummary}，请招商顾问与我联系。`;
     hidePop();
     if (typeof sheetInquiry === 'function') sheetInquiry('', '其他问题', { content });
     else if (typeof toast === 'function') toast('请在「留言咨询」页面留下需求，招商顾问会与你联系');
@@ -524,6 +542,13 @@
         if (typeof setView === 'function') setView('building', false);
         break;
       }
+      case 'building:more':
+        state.homeExpanded = !state.homeExpanded;
+        if (typeof render === 'function') render();
+        break;
+      case 'building:retry':
+        void load(true);
+        break;
       case 'building:cell':
         showPop(el);
         break;

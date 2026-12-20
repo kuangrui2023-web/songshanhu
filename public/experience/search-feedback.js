@@ -19,12 +19,23 @@
     const currentCount=run?.state==='done'&&!State.listingsLoading&&!State.listingsError?applyFilters(list||[],State.filters).length:null;
     const message=run?.message||'';
     const shown=(run?.matches||[]).map(m=>({item:(list||[]).find(l=>l.id===m.id),reason:m.reason})).filter(m=>m.item&&applyFilters([m.item],State.filters).length);
-    const known=(list||[]).map(l=>l.parkName).find(name=>name&&name!=='园区待补充');
-    const examples=['厂房，3000平以上','写字楼，200–500平','月租10000元以内'];
-    if(known)examples.push(known);
+    // 示例词按当前在租房源生成，避免示例词搜出 0 套
+    const items=(list||[]).filter(l=>l&&Number.isFinite(Number(l.area))&&Number(l.area)>0);
+    const examples=[];
+    if(items.length){
+      const byArea=items.slice().sort((a,b)=>Number(a.area)-Number(b.area));
+      const mid=byArea[Math.floor(byArea.length/2)];
+      const max=byArea[byArea.length-1];
+      examples.push(Math.round(Number(mid.area))+'㎡ 左右办公室');
+      if(max&&Math.round(Number(max.area))>Math.round(Number(mid.area)))examples.push(Math.round(Number(max.area))+'㎡ 以上');
+      const known=(mid.parkName&&mid.parkName!=='园区待补充')?mid.parkName:'';
+      if(known&&!examples.some(x=>x.includes(known)))examples.push(known+(/片区|园$/.test(known)?'':'片区')+'在租办公室');
+      if(mid.rent!=null&&Number.isFinite(Number(mid.rent)))examples.push(Number(mid.rent)+' 元/㎡·月左右');
+    }
+    if(!examples.length)examples.push('写字楼，100–300平');
     return `<div class="searchbar search-conversation">
       <div class="search-heading"><h2>AI找房</h2></div>
-      <div class="search-composer"><label class="sr-only" for="homeSearch">找房需求与补充条件</label><textarea id="homeSearch" rows="2" maxlength="240" enterkeyhint="send" placeholder="${history.length?'可以继续补充面积、预算、装修等要求，我帮你进一步筛选':'输入你想要的写字楼/厂房，我帮你找'}" aria-describedby="homeSearchPrivacy">${esc(value())}</textarea>
+      <div class="search-composer"><label class="sr-only" for="homeSearch">找房需求与补充条件</label><textarea id="homeSearch" rows="2" maxlength="240" enterkeyhint="send" placeholder="${history.length?'可以继续补充面积、预算、装修等要求，我帮你进一步筛选':'比如：20 人团队，要 200㎡ 左右带装修的办公室'}" aria-describedby="homeSearchPrivacy">${esc(value())}</textarea>
         <button type="button" class="search-send" data-act="search:submit" ${active||!String(value()).trim()?'disabled':''} aria-label="${active?'AI 正在找房':'发送找房需求'}" title="${active?'正在匹配房源':'发送找房需求'}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></svg></button>
       </div>
       <p class="search-disclosure" id="homeSearchPrivacy">描述需求即可由 AI 推荐，再补充条件继续筛选。使用 AI 时需求会发送至 AI 服务，请勿填写私人信息。</p>
@@ -32,6 +43,7 @@
         ${message?`<div class="search-response" ${run.state==='error'?'role="alert"':''}>${esc(message)}${run.criteria?.length?`<div class="search-recognized">${run.criteria.map(text=>`<span>${esc(text)}</span>`).join('')}</div>`:''}</div>`:''}
         ${run.state==='done'?`<div class="search-result-meta">${run.contactQuestion?'已查询公开招商资料':run.codeSearch?'编号精确查询':run.calledModel?'AI 已返回推荐':'已读取房源'} · 当前显示 ${currentCount??0} 套${!run.codeSearch&&Object.entries(State.filters).some(([k,v])=>!['kw','sort'].includes(k)&&v!=='全部')?'（同时应用已选筛选）':''}</div>${shown.length?`<div class="search-picks">${shown.slice(0,3).map(({item,reason})=>`<button type="button" data-act="open:listing" data-id="${esc(item.id)}"><strong>${esc(item.title||item.building)}</strong><span>${esc(reason)}</span><small>${item.area}㎡ · ${item.rent==null?'租金面议':item.rent+' 元/㎡·月'} · 查看详情 →</small></button>`).join('')}</div>`:''}${!run.codeSearch?'<div class="search-ai-note">AI 推荐仅供参考，房源条件及费用以招商顾问确认为准。</div>':''}`:''}
         <div class="search-response-actions">${run.state==='error'?'<button type="button" data-act="search:retry">重新匹配</button>':''}<button type="button" data-act="search:clear">清空搜索</button></div>
+        ${run.state==='done'&&!run.codeSearch&&!run.contactQuestion?`<div class="search-consult"><span>没找到合适的？</span><button type="button" data-act="search:ask" data-q="${esc(run.query)}">让招商顾问帮我找 →</button></div>`:''}
       </div>`:`<div class="search-hot search-suggestions">${examples.map(text=>`<button class="hot-chip" type="button" data-act="search:quick" data-v="${esc(text)}">${esc(text)}</button>`).join('')}</div>`}
     </div>`;
   }
@@ -56,7 +68,24 @@
         run={...run,state:'done',codeSearch:true,calledModel:false,elapsed:((Date.now()-run.started)/1000).toFixed(1),message:matches.length?`已找到房源编号 ${code}，点击下方房源查看详情。`:`没有找到编号 ${code} 的在租房源，请核对编号，或联系招商顾问确认是否已下架。`,matches:matches.map(l=>({id:l.id,reason:'房源编号：'+code}))};
         paint();return;
       }
-      const result=await window.SiteAI.search(query,{history,filters:State.filters,contextIds:selection?.ids||[],signal:request.signal,onStage:state=>{if(id===serial){run.state=state;paint();}}});
+      let result;
+      try{
+        result=await window.SiteAI.search(query,{history,filters:State.filters,contextIds:selection?.ids||[],signal:request.signal,onStage:state=>{if(id===serial){run.state=state;paint();}}});
+      }catch(aiError){
+        if(id!==serial)return;
+        if(request?.signal?.aborted)throw aiError;
+        // AI 服务超时/繁忙时，用本地规则解析条件兜底，不把首页主搜索变成死路
+        const criteria=parseListingQuery(query);
+        const local=onlineListings().filter(l=>matchesListingQuery(l,criteria));
+        if(local.length||criteria.summary.length||criteria.terms.length){
+          selection=null;
+          State.filters={...State.filters,kw:query};
+          run={...run,state:'done',calledModel:false,elapsed:((Date.now()-run.started)/1000).toFixed(1),criteria:criteria.summary||[],matches:local.slice(0,3).map(l=>({id:l.id,reason:'符合你描述的条件'})),message:local.length?`AI 服务暂时较忙，已先按你的条件在本地筛出 ${local.length} 套，可继续补充面积、预算后再试。`:'AI 服务暂时较忙，本地也没有完全匹配的房源。可以放宽条件，或让招商顾问帮你找。'};
+          paint();
+          return;
+        }
+        throw aiError;
+      }
       if(id!==serial)return;
       if(result.intent==='contact'){
         run={...run,contactQuestion:true,calledModel:false,state:'done',elapsed:((Date.now()-run.started)/1000).toFixed(1),message:result.reply};
@@ -99,6 +128,19 @@
     if(!status){clearInterval(timer);timer=0;return;}
     const el=status.querySelector('.search-status-timer');if(el)el.textContent=Math.floor((Date.now()-Number(status.dataset.start))/1000)+'秒';
   }
+  document.addEventListener('click',event=>{
+    const ask=event.target.closest('[data-act="search:ask"]');
+    if(!ask)return;
+    const query=String(ask.dataset.q||run?.query||'').trim();
+    if(typeof sheetInquiry==='function'){
+      sheetInquiry('', '其他问题', { content: `我想找：${query}
+企业/团队：
+人数：
+意向面积：
+预算：
+计划入驻时间：` });
+    }
+  });
   window.HomeSearch={markup,submit,fill,clear,retry:()=>submit(run?.query),bind,matchIds:query=>selection?.query===query?selection.ids:null,
     beforeRender(el){
       if(el!==home)return;

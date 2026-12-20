@@ -94,7 +94,7 @@ function listingCard(l) {
   <button class="lcard" type="button" data-act="open:listing" data-id="${esc(l.id)}" aria-label="查看 ${esc(l.parkName)} ${esc(l.building)} 的房源详情">
     <div class="lcard-wrap">
       <div class="lcard-img media-frame">
-        <img src="${esc(img)}" alt="${esc(l.parkName)}">
+        <img src="${esc(img)}" alt="${esc(l.parkName)}" loading="lazy" decoding="async">
         <div class="lcard-badges">${l.tag && !['新上','上新'].includes(l.tag.trim()) ? `<span class="lcard-badge ${tagCls}">${esc(l.tag)}</span>` : ''}</div>
         ${l.status === 'offline' ? '<span class="badge-offline">已下架</span>' : ''}
       </div>
@@ -223,7 +223,7 @@ function renderHome() {
 
   <div class="sec-title">
     <h2>${f.usage !== '全部' ? esc(f.usage) + '房源' : (buildingSection ? '全部房源' : '精选房源')}</h2>
-    <span class="sec-more">${State.listingsLoading ? "正在读取…" : State.listingsError ? "暂未取得数据" : "共 " + filtered.length + " 套"} · <span data-act="open:filter" style="color:var(--primary)">排序筛选</span></span>
+    <span class="sec-more">${State.listingsLoading ? "正在读取…" : State.listingsError ? "暂未取得数据" : "共 " + filtered.length + " 套"} · <button type="button" class="sec-more-link" data-act="open:filter">排序筛选</button></span>
   </div>
   <div class="listing-list">
     ${filtered.length ? filtered.map(listingCard).join('') : State.listingsLoading ? `<span class="sr-only" role="status">正在读取已发布房源…</span>${Array.from({length:3},()=>'<div class="listing-skeleton" aria-hidden="true"><div class="skeleton-photo"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line price"></div></div></div>').join('')}` : State.listingsError ? `<div class="empty" role="status">${esc(State.listingsErrorMessage || "房源暂时加载失败，请检查网络后重试。")}<br><small>${esc(State.listingsErrorCode || "")}</small><br><button type="button" class="result-reset" data-act="catalog:retry">重新加载</button></div>` : `
@@ -530,7 +530,7 @@ function messageRowHTML(m) {
   return `
     <div class="msg-item" data-message-id="${esc(m.id)}">
       <div class="msg-top">
-        <div class="msg-listing" ${l ? `data-act="open:listing" data-id="${m.listingId}"` : ''}>${esc(title)}</div>
+        <div class="msg-listing" ${l ? `data-act="open:listing" data-id="${m.listingId}" role="button" tabindex="0"` : ''}>${esc(title)}</div>
         <span class="msg-status ${m.status === 'pending' ? 'pending' : 'done'}">${m.status === 'pending' ? '待回复' : m.status === 'closed' ? '已完成' : '已回复'}</span>
       </div>
       <div class="msg-body">【${esc(m.type)}】${esc(m.content)}</div>
@@ -557,20 +557,22 @@ function renderMessage() {
       </div>
     </div>
   </div>
-  <div class="account-note">这里只显示登录后提交的留言；换一台设备登录同一邮箱，也能看到回复。</div>
+  <div class="account-note">这里只显示登录后提交的留言；换一台设备登录同一邮箱，也能看到回复。 <button type="button" class="op-btn pri" data-act="open:inquiry" style="margin-left:6px">发起新咨询</button></div>
   ${window.SiteMessageActions?.redoHTML() || ''}
   ${State.accountLoading && !list.length ? '<div class="empty">正在读取账号留言…</div>'
     : State.accountError && !list.length ? `<div class="empty">${esc(State.accountError)}<br><button type="button" class="result-reset" data-act="account:reload">重新加载</button></div>`
     : list.length ? list.map(messageRowHTML).join('')
-    : '<div class="empty">这个账号还没有留言，去房源列表看看吧</div>'}
+    : '<div class="empty">这个账号还没有留言。选房、问价、约看房，都可以直接问招商顾问。<br><button class="btn" type="button" data-act="open:inquiry" style="margin-top:12px">发起在线咨询</button></div>'}
   <div style="height:8px"></div>`;
   }
   const v = State.session.visitor;
   if (!v) {
     return `<div class="empty" style="padding-top:80px">
       <svg viewBox="0 0 24 24" fill="none" stroke="#B9C2CF" stroke-width="1.5"><path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round"/></svg>
-      <div style="margin-bottom:16px">填写访客资料后可查看本机咨询记录</div>
-      <button class="btn" style="width:200px;margin:0 auto" type="button" data-act="open:login">填写资料</button>
+      <div style="margin-bottom:6px;font-size:15px;color:var(--text);font-weight:600">还没有咨询记录</div>
+      <div style="margin-bottom:16px">选房、问价、约看房，都可以直接问招商顾问。</div>
+      <button class="btn" style="width:220px;margin:0 auto 10px" type="button" data-act="open:inquiry">免费咨询招商顾问</button>
+      <button class="btn gray" style="width:220px;margin:0 auto" type="button" data-act="open:login">填写资料，方便顾问回电</button>
     </div>`;
   }
   const list = Api.db.messages.filter(m => m.visitorId === v.id)
@@ -587,9 +589,17 @@ function renderMessage() {
     </div>
   </div>
   ${window.SiteMessageActions?.redoHTML() || ''}
-  ${list.length ? list.map(messageRowHTML).join('') : '<div class="empty">还没有咨询记录，去房源列表看看吧</div>'}
+  ${list.length ? list.map(messageRowHTML).join('') : '<div class="empty">还没有咨询记录，去房源列表看看吧<br><button class="btn" type="button" data-act="open:inquiry" style="margin-top:12px">发起在线咨询</button></div>'}
   <div style="height:8px"></div>`;
 }
+
+/* 让 role="button" 的非原生元素也能用回车/空格触发 */
+document.addEventListener('keydown', event => {
+  if ((event.key === 'Enter' || event.key === ' ') && event.target && event.target.matches && event.target.matches('[role="button"][data-act]')) {
+    event.preventDefault();
+    event.target.click();
+  }
+});
 
 /* ---------------- 我的 ---------------- */
 function renderMine() {
@@ -625,28 +635,28 @@ function renderMine() {
   </div>
 
   <div class="menu-list">
-    <div class="menu-item" data-act="open:myCompany">
+    <div class="menu-item" role="button" tabindex="0" data-act="open:myCompany">
       <div class="menu-ico">🏢</div><div class="mi-text">我的企业</div>
       <div class="mi-val">${v ? ((v.company && v.company.name) ? esc(v.company.name) : '去完善') : '填写后使用'}</div><div class="mi-arrow">›</div>
     </div>
-    <div class="menu-item" data-act="open:myNeeds">
+    <div class="menu-item" role="button" tabindex="0" data-act="open:myNeeds">
       <div class="menu-ico">📋</div><div class="mi-text">我的需求</div>
       <div class="mi-val">${v ? ((v.needs && v.needs.length) ? v.needs.length + ' 项' : '去填写') : '填写后使用'}</div><div class="mi-arrow">›</div>
     </div>
-    <div class="menu-item" data-act="tab" data-v="message">
+    <div class="menu-item" role="button" tabindex="0" data-act="tab" data-v="message">
       <div class="menu-ico">💬</div><div class="mi-text">我的留言咨询</div>
       <div class="mi-val">${myMsgs.filter(m => m.status === 'pending').length} 条待回复</div>
       <div class="mi-arrow">›</div>
     </div>
-    <div class="menu-item" data-act="open:viewed">
+    <div class="menu-item" role="button" tabindex="0" data-act="open:viewed">
       <div class="menu-ico">👁</div><div class="mi-text">浏览记录</div>
       <div class="mi-val">${viewed} 条</div><div class="mi-arrow">›</div>
     </div>
-    <div class="menu-item" data-act="call" data-v="${esc(Api.db.settings.hotline)}">
+    <div class="menu-item" role="button" tabindex="0" data-act="call" data-v="${esc(Api.db.settings.hotline)}">
       <div class="menu-ico">📞</div><div class="mi-text">招商热线</div>
       <div class="mi-val">${esc(Api.db.settings.hotline)}</div><div class="mi-arrow">›</div>
     </div>
-    <div class="menu-item" data-act="open:about">
+    <div class="menu-item" role="button" tabindex="0" data-act="open:about">
       <div class="menu-ico">ℹ️</div><div class="mi-text">关于平台</div><div class="mi-arrow">›</div>
     </div>
   </div>
@@ -656,11 +666,11 @@ function renderMine() {
       <div class="menu-ico">⚙️</div>
       <div class="mi-text">设置</div><div class="mi-arrow">›</div>
     </button>
-    ${account ? `<div class="menu-item" data-act="account:logout">
+    ${account ? `<div class="menu-item" role="button" tabindex="0" data-act="account:logout">
         <div class="menu-ico" style="background:#EEF1F6;color:var(--text-3)">⎋</div>
         <div class="mi-text">退出登录</div><div class="mi-arrow">›</div>
       </div>` : ''}
-    ${v ? `<div class="menu-item" data-act="visitor:logout">
+    ${v ? `<div class="menu-item" role="button" tabindex="0" data-act="visitor:logout">
         <div class="menu-ico" style="background:#EEF1F6;color:var(--text-3)">⎋</div>
         <div class="mi-text">清除本机资料</div><div class="mi-arrow">›</div>
       </div>` : ''}
@@ -1562,6 +1572,11 @@ function render() {
   if (State.view === 'resources' && el) bindResources(el);
   if (State.view === 'admin') bindAdmin();
   if (State.view === 'admin' && State.adminTab === 'map') bindAnnotateMap();
+  // 企业数据按需加载：只在用到企业的视图拉取，分享到微信的房源详情页不再下载 3441 家企业
+  if (['home', 'companies', 'company', 'building'].includes(State.view) && window.SiteCompanies) {
+    const cs = window.SiteCompanies.state;
+    if (cs && !cs.loaded && !cs.loading && !cs.error) void window.SiteCompanies.load(false);
+  }
 }
 function refresh() { render(); renderTabbar(); updateAccountBadge(); }
 
@@ -1791,15 +1806,15 @@ function sheetInquiry(listingId, type, prefill) {
   const cur = type || pf.type || MSG_TYPES[0];
   openSheet(`
     <div class="sheet-head">
-      <h3>在线留言咨询</h3>
+      <h3>预约看房 / 获取选址方案</h3>
       <button class="sheet-close" type="button" data-act="close:sheet">✕</button>
     </div>
     <div class="sheet-body">
       <div style="background:#F7FAFF;border-radius:10px;padding:11px;font-size:12.5px;color:var(--text-2);line-height:1.65">
-        ${l ? `<b style="color:var(--text)">${esc(publicListingTitle(l))}</b><br>${esc(l.floor)} · ${l.area}㎡ · ${esc(l.orientation)}向 · ${l.rent} 元/㎡·月` : '网站留言咨询 · 留下需求，招商顾问会在后台处理'}
+        ${l ? `<b style="color:var(--text)">${esc(publicListingTitle(l))}</b><br>${esc(l.floor)} · ${l.area}㎡ · ${esc(l.orientation)}向 · ${l.rent} 元/㎡·月` : '留下需求，松山湖招商顾问直接联系你：帮你比面积、算总成本、约看房。'}
       </div>
       ${v ? '' : `<div class="gate-tip">
-        <b>可保存访客资料</b>：留下称呼和手机号，方便招商顾问联系你。
+        <b>填过的资料会自动带入</b>，无需重复填写；填写后可在「留言咨询」查看回复。
         <button class="op-btn pri" type="button" data-act="open:login" style="margin-left:8px">填写资料</button>
       </div>`}
       <div class="field"><label>咨询类型</label>
@@ -1814,23 +1829,24 @@ function sheetInquiry(listingId, type, prefill) {
           <input type="tel" maxlength="11" id="inqPhone" value="${esc(v ? v.phone : (pf.phone || Api.getPhone()))}" placeholder="方便顾问联系"></div>
       </div>
       <div class="field"><label>留言内容<span class="req">*</span></label>
-        <textarea id="inqContent" maxlength="3800" placeholder="例如：想约本周六上午看房，能否分租 150㎡？">${esc(pf.content || (cur === '预约看房' && !prefill ? '想预约看房，请安排招商顾问与我联系。' : ''))}</textarea>
+        <textarea id="inqContent" maxlength="3800" placeholder="例如：我们做电子研发，约 20 人，想找 200㎡ 左右带装修的办公室，2 月入驻，想了解免租期和租金补贴，希望周六上午看房。">${esc(pf.content || (cur === '预约看房' && !prefill ? '想预约看房。企业/团队：____；人数：约 __ 人；意向面积：__㎡；计划入驻时间：__；还需要：□ 工商注册 □ 补贴申报 □ 装修 □ 不需要' : ''))}</textarea>
       </div>
       ${intakeConsentHTML('inqConsent')}
       <div style="font-size:11.5px;color:var(--text-3);line-height:1.7">
-        提交后招商顾问可按你填写的联系方式与你联系。${l?.phone ? `也可直接拨打 ${esc(l.contact)} ${esc(l.phone)} 电话联系。` : ''}
+        手机号只用于本次选址联系，不对外提供；回复会出现在「留言咨询」，可随时撤回。${l?.phone ? `着急可直接拨打 ${esc(l.contact)} ${esc(l.phone)} 电话联系。` : ''}
       </div>
     </div>
     <div class="sheet-foot">
       <button class="btn gray" style="flex:0 0 96px" type="button" data-act="close:sheet">取消</button>
-      <button class="btn" type="button" data-act="submit:inquiry" data-id="${esc(listingId || '')}">提交留言</button>
+      <button class="btn" type="button" data-act="submit:inquiry" data-id="${esc(listingId || '')}">提交，让招商顾问联系我</button>
     </div>`);
   const seg = $('#inqType');
   if (seg) seg.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    $$('#inqType button').forEach(x => x.classList.remove('on'));
+    $$('#inqType button').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
     b.classList.add('on');
+    b.setAttribute('aria-pressed', 'true');
   };
 }
 
@@ -2086,11 +2102,11 @@ function accountPanelHTML(account) {
         </div>
       </div>
       <div class="menu-list" style="margin:0 -16px">
-        <div class="menu-item" data-act="account:messages">
+        <div class="menu-item" role="button" tabindex="0" data-act="account:messages">
           <div class="menu-ico">💬</div><div class="mi-text">我的留言</div>
           <div class="mi-val">${(State.accountMessages || []).length} 条</div><div class="mi-arrow">›</div>
         </div>
-        <div class="menu-item" data-act="account:logout">
+        <div class="menu-item" role="button" tabindex="0" data-act="account:logout">
           <div class="menu-ico" style="background:#EEF1F6;color:var(--text-3)">⎋</div>
           <div class="mi-text">退出登录</div><div class="mi-arrow">›</div>
         </div>
@@ -2295,7 +2311,7 @@ function ensureVisitor() {
 }
 
 function intakeConsentHTML(id) {
-  return `<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.7;margin:12px 0"><input type="checkbox" id="${id}" style="width:18px;height:18px;flex:0 0 18px;margin-top:2px">同意将称呼、手机号及本次填写内容提交至招商后台，仅用于本次联系和跟进。回复在提交时浏览器的「留言咨询」查看；清除浏览器记录后不会按手机号自动恢复。</label><div hidden aria-hidden="true"><label>请留空<input id="intakeWebsite" tabindex="-1" autocomplete="off"></label></div>`;
+  return `<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.7;margin:12px 0"><input type="checkbox" id="${id}" style="width:18px;height:18px;flex:0 0 18px;margin-top:2px">我同意招商顾问通过电话/微信联系我，仅用于本次选址咨询；我的信息不会提供给第三方。</label><div hidden aria-hidden="true"><label>请留空<input id="intakeWebsite" tabindex="-1" autocomplete="off"></label></div>`;
 }
 function intakeIdentityHTML(v) {
   return `<div class="field-row"><div class="field"><label>联系人 *</label><input type="text" id="intakeContact" maxlength="40" autocomplete="name" value="${esc(v.nick)}"></div><div class="field"><label>联系电话 *</label><input id="intakePhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="11" value="${esc(v.phone)}"></div></div>`;
@@ -3216,11 +3232,11 @@ function sheetAbout() {
       <div style="background:linear-gradient(135deg,#12593A,#0F5132);border-radius:12px;padding:16px;color:#fff">
         <div style="font-size:17px;font-weight:700">松山湖产业空间</div>
         <div style="font-size:12px;opacity:.9;margin-top:6px;line-height:1.7">
-          覆盖松山湖高新区 12 个重点产业园，提供房源展示、在线咨询、预约看房与招商数据管理服务。
+          覆盖松山湖 14 栋园区楼宇，公示在租房源、空置办公室与公开工商企业名录，提供在线选房、预约看房与招商对接服务。
         </div>
       </div>
       <div style="font-size:13px;color:var(--text-2);line-height:2;margin-top:14px">
-        <div>招商热线：${esc(Api.db.settings.hotline)}</div>
+        ${Api.db.settings.hotline ? `<div>招商热线：${esc(Api.db.settings.hotline)}</div>` : ''}
         <div>服务时间：周一至周六 9:00 - 18:00</div>
         <div>入驻服务：工商注册 · 政策申报 · 装修设计 · 人才招聘</div>
         <div style="margin-top:10px;font-size:11.5px;color:var(--text-3)">
@@ -3934,6 +3950,10 @@ document.addEventListener('click', e => {
 
     /* 首页三入口 */
     case 'entry:usage': {
+      if (v === '厂房' && !onlineListings().some(l => l.usage === '厂房')) {
+        sheetInquiry('', '其他问题', { content: '我想找松山湖厂房/研发空间。\n企业/团队：\n人数：\n意向面积：\n层高/承重/电力要求：\n计划入驻时间：' });
+        break;
+      }
       State.filters.usage = (v === '写字楼' || v === '厂房') ? v : '全部';
       if (State.view !== 'home') setView('home', true);
       else { const hv = $('#view-home'); if (hv) hv.scrollTop = 0; render(); }

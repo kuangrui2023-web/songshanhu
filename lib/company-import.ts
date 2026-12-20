@@ -44,6 +44,8 @@ export type ParsedSheet = {
   trimmedContacts: number;
   /** 识别出的栋号分布：{ "3": 120, "未标栋": 15 } */
   towerCounts: Record<string, number>;
+  /** 文件里实际存在的可导入列（用于更新模式：没出现的列保持库里原值） */
+  presentFields: string[];
 };
 
 const TOWER_FROM_ADDRESS = /(\d+)\s*(?:栋|幢|号楼)(?:\s*(\d+)\s*单元)?/;
@@ -97,12 +99,12 @@ export function parseCompanySheet(table: string[][], allowedParks: string[], sou
   const issues: RowIssue[] = [];
   let trimmedContacts = 0;
   if (table.length < 2) {
-    return { companies: [], issues: [{ row: 0, field: "文件", message: "表格里没有数据行。", blocking: true }], unknownHeaders: [], trimmedContacts, towerCounts: {} };
+    return { companies: [], issues: [{ row: 0, field: "文件", message: "表格里没有数据行。", blocking: true }], unknownHeaders: [], trimmedContacts, towerCounts: {}, presentFields: [] };
   }
   const header = table[0].map((h) => String(h || ""));
   const { index, unknown } = mapHeaders(header);
   if (!("name" in index)) {
-    return { companies: [], issues: [{ row: 1, field: "企业名称", message: "表头里找不到「企业名称」列。", blocking: true }], unknownHeaders: unknown, trimmedContacts, towerCounts: {} };
+    return { companies: [], issues: [{ row: 1, field: "企业名称", message: "表头里找不到「企业名称」列。", blocking: true }], unknownHeaders: unknown, trimmedContacts, towerCounts: {}, presentFields: Object.keys(index) };
   }
 
   const parkSet = new Set(allowedParks.map((p) => p.trim()).filter(Boolean));
@@ -196,7 +198,7 @@ export function parseCompanySheet(table: string[][], allowedParks: string[], sou
     towerCounts[key] = (towerCounts[key] || 0) + 1;
   }
 
-  return { companies, issues, unknownHeaders: unknown, trimmedContacts, towerCounts };
+  return { companies, issues, unknownHeaders: unknown, trimmedContacts, towerCounts, presentFields: Object.keys(index) };
 }
 
 export function companyCsvRows(list: CompanyInput[]): string[][] {

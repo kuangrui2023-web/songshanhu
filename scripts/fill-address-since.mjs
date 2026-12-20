@@ -112,6 +112,10 @@ async function fetchChangeRecords(company) {
       sessionId = null; // 会话可能过期，重连一次
       inner = await callTool('basic_get_change_record', { ...idParams, page, page_size: 50 });
     }
+    // 快查在 HTTP 200 里用 status_code 表示业务错误（如 418 IP非法、余额不足），不能当成「无变更记录」回退成立日期
+    if (inner && inner.status_code !== undefined && ![0, 200].includes(Number(inner.status_code))) {
+      throw new Error(`MCP_API_${inner.status_code}: ${String(inner.status_msg || '').slice(0, 80)}`);
+    }
     const data = inner?.data ?? (inner?.status_code === undefined ? inner : null);
     const list = Array.isArray(data?.list) ? data.list : [];
     rows.push(...list);

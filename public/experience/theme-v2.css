@@ -476,11 +476,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   .company-card-meta, .building-floor-legend, .floor-pop-note { font-size: 12px; }
 }
 
-/* 首页公开招商热线与服务时间 */
-.home-hero.v2 .hero-contact { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--text-2); }
-.home-hero.v2 .hero-contact a, .site-footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
-.home-hero.v2 .hero-contact a:hover, .site-footer a:hover { text-decoration: underline; }
-@media (max-width: 899px) {
-  .home-hero.v2 .hero-contact { color: rgba(255,255,255,.86); font-size: 11px; gap: 3px 12px; margin-top: 5px; }
-  .home-hero.v2 .hero-contact a { color: #fff; }
-}
+/* 公开招商热线链接样式 */
+.site-footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }

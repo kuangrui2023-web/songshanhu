@@ -182,8 +182,7 @@ function renderHome() {
             <span><b>公开工商登记企业</b><em>${companyEntryNote()}</em></span>
           </button>
         </div>
-        <div class="hero-sub">直连园区招商顾问 · 免佣看房 · 工商注册 · 高新申报 · 股权融资 · 法律咨询</div>
-        <div class="hero-contact"><span>招商热线 <a href="tel:${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}">${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}</a></span><span>服务时间 ${SERVICE_HOURS}</span></div>
+        <div class="hero-sub">直连园区招商顾问 · 工商注册 · 高新申报 · 股权融资 · 法律咨询</div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-photo">

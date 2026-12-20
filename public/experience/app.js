@@ -608,53 +608,86 @@ function renderMine() {
   const account = window.SiteCustomerAuth?.current();
   const myMsgs = account ? (State.accountMessages || []) : (v ? Api.db.messages.filter(m => m.visitorId === v.id) : []);
   const viewed = (State.session.viewed || []).length;
+  const email = account?.user?.email || '';
+  const accountName = email ? email.split('@')[0] : '';
+  const loadingMsgs = Boolean(account && State.accountLoading && !myMsgs.length);
+  const pendingCount = myMsgs.filter(m => m.status === 'pending').length;
+  const repliedCount = myMsgs.filter(m => m.status === 'replied' || m.status === 'done').length;
+  const displayName = account ? (v?.nick || accountName || '已登录用户') : (v ? v.nick : '登录后同步咨询记录');
+  const displayAvatar = account && !v
+    ? esc((accountName || '用').slice(0, 1).toUpperCase())
+    : window.SiteCustomer.avatarHTML(v?.avatar, v?.nick);
+  const hotline = Api.db.settings.hotline || HOTLINE_FALLBACK;
+  const statValue = (value) => loadingMsgs ? '…' : value;
+  const profileLabel = account && !v ? '完善资料后使用' : (v ? ((v.company && v.company.name) ? esc(v.company.name) : '去完善') : '填写后使用');
+  const needsLabel = account && !v ? '完善资料后使用' : (v ? ((v.needs && v.needs.length) ? v.needs.length + ' 项' : '去填写') : '填写后使用');
+
   return `
   <div class="mine-head">
     <div class="mine-user">
-      <button class="mine-avatar" type="button" data-act="open:login" aria-label="编辑头像和客户资料">${window.SiteCustomer.avatarHTML(v?.avatar,v?.nick)}</button>
+      <button class="mine-avatar" type="button" data-act="${account ? 'open:account' : 'open:login'}" aria-label="${account ? '查看账号' : '编辑联系资料和头像'}">${displayAvatar}</button>
       <div style="flex:1;min-width:0">
-        <div class="mine-name">${v ? esc(v.nick) : '尚未填写资料'}</div>
-        <div class="mine-sub">${v ? esc(maskPhone(v.phone)) : '填写资料后可管理本机咨询记录'}</div>
+        <div class="mine-name">${esc(displayName)}</div>
+        ${account
+          ? `<div class="mine-sub">已登录 · ${esc(email)}</div>`
+          : `<div class="mine-sub">${v ? esc(maskPhone(v.phone)) : '登录 / 注册后可换设备查看留言'}</div>`}
         ${v?.customerCode ? `<div class="mine-sub">客户编号：${esc(v.customerCode)}</div>` : ''}
       </div>
-      <button class="btn sm" style="background:#fff;color:var(--primary)" type="button" data-act="open:login">${v?'编辑资料':'填写资料'}</button>
+      <button class="mine-head-btn" type="button" data-act="${account ? 'open:account' : 'open:login'}">${account ? '账号' : (v ? '编辑资料' : '填写资料')}</button>
     </div>
-    <div class="account-entry${account ? ' is-on' : ''}">
+    ${account ? '' : `<div class="account-entry">
       <div class="account-entry-text">
-        <b>${account ? esc(account.user.email) : '登录 / 注册账号'}</b>
-        <span>${account ? '已登录，登录后提交的留言会自动同步' : '换设备后仍能查看登录后提交的留言与回复'}</span>
+        <b>登录 / 注册账号</b>
+        <span>换设备后仍能查看登录后提交的留言与回复</span>
       </div>
-      <button class="btn sm ${account ? 'ghost' : ''}" type="button" data-act="open:account">${account ? '账号' : '去登录'}</button>
-    </div>
+      <button class="btn sm" type="button" data-act="open:account">去登录</button>
+    </div>`}
   </div>
 
   <div class="mine-grid">
-    <div><b>${myMsgs.length}</b><span>我的咨询</span></div>
-    <div><b>${myMsgs.filter(m => m.status === 'replied' || m.status === 'done').length}</b><span>已回复</span></div>
+    <div><b>${statValue(myMsgs.length)}</b><span>我的咨询</span></div>
+    <div><b>${statValue(repliedCount)}</b><span>已回复</span></div>
     <div><b>${viewed}</b><span>浏览记录</span></div>
   </div>
+
+  ${account && State.accountError ? `<div class="mine-alert" role="alert">${esc(State.accountError)} <button type="button" class="account-link" data-act="account:reload">重新加载</button></div>` : ''}
+
+  ${account && !v ? `<div class="mine-setup-card">
+    <span class="mine-setup-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/></svg></span>
+    <div><b>完善联系资料</b><span>留下称呼和手机号，招商顾问回电、预约看房更方便；仅用于本次选址联系。</span></div>
+    <button class="btn sm" type="button" data-act="open:login">去完善</button>
+  </div>` : ''}
+
+  ${account && !loadingMsgs && !myMsgs.length ? `<section class="mine-onboarding" aria-label="新手引导">
+    <b>欢迎使用，接下来可以</b>
+    <div class="mine-quick">
+      <button type="button" data-act="tab" data-v="home"><span>找房源</span><em>写字楼 / 厂房</em></button>
+      <button type="button" data-act="open:inquiry"><span>咨询招商顾问</span><em>预约看房 / 问租金</em></button>
+      <button type="button" data-act="open:myNeeds"><span>填写选址需求</span><em>面积 / 人数 / 时间</em></button>
+    </div>
+  </section>` : ''}
 
   <div class="menu-list">
     <div class="menu-item" role="button" tabindex="0" data-act="open:myCompany">
       <div class="menu-ico">🏢</div><div class="mi-text">我的企业</div>
-      <div class="mi-val">${v ? ((v.company && v.company.name) ? esc(v.company.name) : '去完善') : '填写后使用'}</div><div class="mi-arrow">›</div>
+      <div class="mi-val">${profileLabel}</div><div class="mi-arrow">›</div>
     </div>
     <div class="menu-item" role="button" tabindex="0" data-act="open:myNeeds">
       <div class="menu-ico">📋</div><div class="mi-text">我的需求</div>
-      <div class="mi-val">${v ? ((v.needs && v.needs.length) ? v.needs.length + ' 项' : '去填写') : '填写后使用'}</div><div class="mi-arrow">›</div>
+      <div class="mi-val">${needsLabel}</div><div class="mi-arrow">›</div>
     </div>
     <div class="menu-item" role="button" tabindex="0" data-act="tab" data-v="message">
       <div class="menu-ico">💬</div><div class="mi-text">我的留言咨询</div>
-      <div class="mi-val">${myMsgs.filter(m => m.status === 'pending').length} 条待回复</div>
+      <div class="mi-val">${loadingMsgs ? '读取中…' : pendingCount + ' 条待回复'}</div>
       <div class="mi-arrow">›</div>
     </div>
     <div class="menu-item" role="button" tabindex="0" data-act="open:viewed">
       <div class="menu-ico">👁</div><div class="mi-text">浏览记录</div>
       <div class="mi-val">${viewed} 条</div><div class="mi-arrow">›</div>
     </div>
-    <div class="menu-item" role="button" tabindex="0" data-act="call" data-v="${esc(Api.db.settings.hotline)}">
+    <div class="menu-item" role="button" tabindex="0" data-act="call" data-v="${esc(hotline)}">
       <div class="menu-ico">📞</div><div class="mi-text">招商热线</div>
-      <div class="mi-val">${esc(Api.db.settings.hotline)}</div><div class="mi-arrow">›</div>
+      <div class="mi-val">${esc(hotline)}</div><div class="mi-arrow">›</div>
     </div>
     <div class="menu-item" role="button" tabindex="0" data-act="open:about">
       <div class="menu-ico">ℹ️</div><div class="mi-text">关于平台</div><div class="mi-arrow">›</div>
@@ -666,6 +699,10 @@ function renderMine() {
       <div class="menu-ico">⚙️</div>
       <div class="mi-text">设置</div><div class="mi-arrow">›</div>
     </button>
+    ${account ? `<div class="menu-item" role="button" tabindex="0" data-act="account:password">
+        <div class="menu-ico">🔑</div>
+        <div class="mi-text">修改密码</div><div class="mi-arrow">›</div>
+      </div>` : ''}
     ${account ? `<div class="menu-item" role="button" tabindex="0" data-act="account:logout">
         <div class="menu-ico" style="background:#EEF1F6;color:var(--text-3)">⎋</div>
         <div class="mi-text">退出登录</div><div class="mi-arrow">›</div>
@@ -676,7 +713,9 @@ function renderMine() {
       </div>` : ''}
   </div>
   <div style="text-align:center;font-size:11px;color:var(--text-3);padding:18px 0 6px;line-height:1.7">
-    松山湖产业空间<br>房源、咨询及已提交的企业／需求资料保存在云端<br>登录后提交的留言归入账号；本机回执用于查看未登录时的回复
+    松山湖产业空间<br>${account
+      ? '留言与回复保存在云端，换设备登录同一邮箱可查看<br>联系资料（称呼、手机号）保存在当前浏览器，用于招商顾问联系'
+      : '房源、咨询及已提交的企业／需求资料保存在云端<br>登录后提交的留言归入账号；本机回执用于查看未登录时的回复'}
   </div>`;
 }
 
@@ -1965,14 +2004,16 @@ function sendVisitorCode() {
 
 function sheetVisitorLogin() {
   const v = State.session.visitor;
+  const account = window.SiteCustomerAuth?.current();
   openSheet(`
-    <div class="sheet-head"><h3>客户资料</h3><button class="sheet-close" type="button" data-act="close:sheet">✕</button></div>
+    <div class="sheet-head"><h3>${account ? '完善联系资料' : '客户资料'}</h3><button class="sheet-close" type="button" data-act="close:sheet" aria-label="关闭">✕</button></div>
     <div class="sheet-body">
+      ${account ? `<div class="code-hint" style="margin:0 0 12px">当前登录账号：<b>${esc(account.user.email)}</b><br>联系资料保存在当前浏览器，用于招商顾问联系；账号用于同步留言与回复。</div>` : ''}
       ${v?.customerCode?`<p class="customer-number">客户编号：${esc(v.customerCode)}</p>`:''}
       <div class="customer-avatar-field"><div class="customer-avatar-preview" id="lgAvatarPreview">${window.SiteCustomer.avatarHTML(v?.avatar,v?.nick)}</div><div><label class="customer-avatar-upload">选择头像<input type="file" id="lgAvatar" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="op-btn" id="lgAvatarRemove">移除头像</button><p id="lgAvatarHint" role="status">选填，自动裁成方形并压缩；保存资料后生效</p></div></div>
       <div class="field"><label>称呼<span class="req">*</span></label><input type="text" id="lgNick" maxlength="40" value="${esc(v ? v.nick : '')}" placeholder="怎么称呼您"></div>
       <div class="field"><label>手机号<span class="req">*</span></label><input type="tel" id="lgPhone" maxlength="11" inputmode="numeric" value="${esc(v ? v.phone : Api.getPhone())}" placeholder="方便招商顾问联系"></div>
-      <div class="code-hint">保存后生成固定客户编号，可在本机继续修改。手机号未经身份验证；换设备、清除浏览器数据或清除本机资料后，暂不支持凭手机号找回。</div>
+      <div class="code-hint">${account ? '保存后生成固定客户编号，可在当前浏览器继续修改；招商顾问会通过填写的手机号与你联系。' : '保存后生成固定客户编号，可在本机继续修改。手机号未经身份验证；换设备、清除浏览器数据或清除本机资料后，暂不支持凭手机号找回。'}</div>
       <label class="customer-consent"><input id="lgConsent" type="checkbox">我同意将称呼、手机号和选填头像保存到招商后台，供招商顾问联系及跟进。</label>
     </div>
     <div class="sheet-foot"><button class="btn gray" style="flex:0 0 96px" type="button" data-act="close:sheet">取消</button><div class="profile-save-slot"><button class="btn profile-save" type="button" data-act="submit:visitorLogin"><span class="profile-save-label">保存资料</span><span class="profile-save-spinner" aria-hidden="true"></span><svg class="profile-save-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="profile-save-status sr-only" role="status" aria-live="polite"></div>`);
@@ -2106,6 +2147,9 @@ function accountPanelHTML(account) {
           <div class="menu-ico">💬</div><div class="mi-text">我的留言</div>
           <div class="mi-val">${(State.accountMessages || []).length} 条</div><div class="mi-arrow">›</div>
         </div>
+        <div class="menu-item" role="button" tabindex="0" data-act="account:password">
+          <div class="menu-ico">🔑</div><div class="mi-text">修改密码</div><div class="mi-arrow">›</div>
+        </div>
         <div class="menu-item" role="button" tabindex="0" data-act="account:logout">
           <div class="menu-ico" style="background:#EEF1F6;color:var(--text-3)">⎋</div>
           <div class="mi-text">退出登录</div><div class="mi-arrow">›</div>
@@ -2199,6 +2243,58 @@ function sheetAccount(view) {
     const target = draft && mode === 'login' ? $('#accPassword') : $('#accEmail');
     target?.focus({ preventScroll: true });
   }, 50);
+}
+
+function sheetChangePassword() {
+  const auth = window.SiteCustomerAuth;
+  if (!auth?.current()) { sheetAccount('login'); return; }
+  const eye = (target) => `<button type="button" class="auth-eye" data-act="account:toggle-password" data-target="${target}" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>显示</span></button>`;
+  openSheet(`
+    <div class="sheet-head auth-head"><h3>修改密码</h3><button class="sheet-close" type="button" data-act="close:sheet" aria-label="关闭">✕</button></div>
+    <div class="sheet-body auth-body">
+      <div class="auth-hero">
+        <span class="auth-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <div><b>修改登录密码</b><span>修改成功后继续使用当前账号，下次登录请使用新密码。</span></div>
+      </div>
+      <div class="field auth-field"><label for="newAccPwd">新密码</label>
+        <div class="auth-pass-wrap"><input type="password" id="newAccPwd" maxlength="72" autocomplete="new-password" placeholder="设置 8 至 72 位新密码">${eye('newAccPwd')}</div>
+        <div class="auth-pwd-hint">建议使用字母和数字组合，不要与其他网站使用相同密码</div>
+      </div>
+      <div class="field auth-field"><label for="newAccPwd2">确认新密码</label>
+        <div class="auth-pass-wrap"><input type="password" id="newAccPwd2" maxlength="72" autocomplete="new-password" placeholder="再输入一次新密码">${eye('newAccPwd2')}</div>
+      </div>
+    </div>
+    <div class="sheet-foot auth-foot">
+      <button class="btn gray auth-cancel" type="button" data-act="close:sheet">取消</button>
+      <button class="btn auth-submit" type="button" data-act="account:submit-password">保存新密码</button>
+    </div>`);
+  const sheet = $('#sheet');
+  ['newAccPwd', 'newAccPwd2'].forEach((id) => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      const btn = sheet?.querySelector('[data-act="account:submit-password"]');
+      if (btn && !btn.disabled) btn.click();
+    });
+  });
+}
+
+async function submitAccountPassword() {
+  const button = document.querySelector('[data-act="account:submit-password"]');
+  if (!button || button.disabled) return;
+  const p1 = $('#newAccPwd')?.value || '';
+  const p2 = $('#newAccPwd2')?.value || '';
+  if (p1.length < 8 || p1.length > 72) return window.SiteMotion?.fieldError('newAccPwd', '请填写 8 至 72 位新密码');
+  if (p1 !== p2) return window.SiteMotion?.fieldError('newAccPwd2', '两次输入的密码不一致');
+  await intakeForm(button, async () => {
+    await window.SiteCustomerAuth.updatePassword(p1);
+    delete button.dataset.pending;
+    closeSheet();
+    window.SiteMotion?.success?.('密码已修改');
+    toast('密码已修改，下次登录请使用新密码');
+  });
 }
 
 function accountNoticeHTML(title, text) {
@@ -2360,7 +2456,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* 未登录时弹登录，返回 false 表示流程中断 */
 function ensureVisitor() {
   if (curVisitor()) return true;
-  toast('请先登录后再填写');
+  toast(window.SiteCustomerAuth?.current() ? '请先补充称呼和手机号，方便招商顾问联系' : '请先填写联系资料');
   sheetVisitorLogin();
   return false;
 }
@@ -3888,6 +3984,8 @@ document.addEventListener('click', e => {
       break;
     }
     case 'account:submit': void submitAccount(v); break;
+    case 'account:password': sheetChangePassword(); break;
+    case 'account:submit-password': void submitAccountPassword(); break;
     case 'account:toggle-password': {
       const target = document.getElementById(el.dataset.target || '');
       if (!target) break;

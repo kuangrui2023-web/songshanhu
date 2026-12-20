@@ -1,0 +1,112 @@
+<view class="profile-page">
+  <view class="profile-hero">
+    <view class="profile-avatar">{{initial}}</view>
+    <view class="profile-main">
+      <view class="profile-name">{{visitor && visitor.nick ? visitor.nick : (loggedIn ? email : '联系资料')}}</view>
+      <view class="profile-sub" wx:if="{{loggedIn}}">当前登录账号：{{email}}</view>
+      <view class="profile-sub" wx:if="{{customerCode}}">客户编号：{{customerCode}}</view>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 'contact' ? 'on' : ''}}" bindtap="switchTab" data-tab="contact">联系资料</view>
+    <view class="tab {{tab === 'company' ? 'on' : ''}}" bindtap="switchTab" data-tab="company">我的企业</view>
+    <view class="tab {{tab === 'needs' ? 'on' : ''}}" bindtap="switchTab" data-tab="needs">我的需求</view>
+  </view>
+
+  <view class="error-box" wx:if="{{error}}">{{error}}</view>
+  <view class="notice-box success-note" wx:if="{{message}}">{{message}}</view>
+
+  <!-- 联系资料 -->
+  <view class="card" wx:if="{{tab === 'contact'}}">
+    <view class="form-title">完善联系资料</view>
+    <view class="notice-box">联系资料保存在当前小程序本机，用于招商顾问联系；登录账号用于同步留言与回复。<text wx:if="{{loggedIn}}">登录账号：{{email}}</text></view>
+    <view class="field">
+      <view class="field-label">称呼<text class="req">*</text></view>
+      <input class="input" value="{{nick}}" maxlength="40" placeholder="怎么称呼您" placeholder-class="input-placeholder" bindinput="onField" data-field="nick" />
+    </view>
+    <view class="field">
+      <view class="field-label">手机号<text class="req">*</text></view>
+      <input class="input" type="number" value="{{phone}}" maxlength="11" placeholder="方便招商顾问联系" placeholder-class="input-placeholder" bindinput="onField" data-field="phone" />
+    </view>
+    <view class="field-hint">保存后生成固定客户编号；手机号用于招商顾问联系，未经身份验证。换设备或清除小程序数据后，暂不支持凭手机号找回。</view>
+    <checkbox-group bindchange="onConsent" data-field="consent">
+      <label class="check-row"><checkbox value="1" checked="{{consent}}" /><text>我同意将称呼、手机号保存到招商后台，供招商顾问联系及跟进。</text></label>
+    </checkbox-group>
+    <button class="btn btn-block" disabled="{{saving}}" bindtap="saveContact">{{saving ? '保存中…' : (customerCode ? '保存修改' : '保存资料')}}</button>
+  </view>
+
+  <!-- 我的企业 -->
+  <view class="card" wx:if="{{tab === 'company'}}">
+    <view class="form-title">我的企业</view>
+    <view class="notice-box" wx:if="{{!visitor}}">请先在「联系资料」填写称呼和手机号，再提交企业资料。</view>
+    <block wx:else>
+      <view class="notice-box" wx:if="{{visitor && visitor.company && visitor.company.name}}">已保存本机企业资料「{{visitor.company.name}}」，修改后再次提交会保留新的登记记录。</view>
+      <view class="field">
+        <view class="field-label">联系人</view>
+        <input class="input" value="{{nick}}" disabled />
+      </view>
+      <view class="field">
+        <view class="field-label">联系电话<text class="req">*</text></view>
+        <input class="input" type="number" value="{{phone}}" maxlength="11" bindinput="onField" data-field="phone" />
+      </view>
+      <view class="field">
+        <view class="field-label">企业名称<text class="req">*</text></view>
+        <input class="input" value="{{coName}}" maxlength="40" placeholder="请输入企业全称或简称" placeholder-class="input-placeholder" bindinput="onField" data-field="coName" />
+      </view>
+      <view class="field">
+        <view class="field-label">所属行业</view>
+        <picker range="{{industries}}" value="{{industryIndex}}" bindchange="onIndustryChange">
+          <view class="picker">{{industries[industryIndex]}} ›</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="field-label">主营产品 / 服务</view>
+        <textarea class="textarea" value="{{coProduct}}" maxlength="200" placeholder="如：自动化检测设备、企业级 SaaS 软件、精密零部件加工等" placeholder-class="input-placeholder" bindinput="onField" data-field="coProduct" />
+      </view>
+      <view class="field">
+        <view class="field-label">企业简介</view>
+        <textarea class="textarea" value="{{coIntro}}" maxlength="500" placeholder="简要介绍企业规模、发展方向、落地需求等，便于招商顾问精准对接" placeholder-class="input-placeholder" bindinput="onField" data-field="coIntro" />
+      </view>
+      <view class="field-hint">提交成功后，企业资料会进入管理员后台的「留言 → 企业资料」。草稿与回填资料仅保存在当前小程序本机。</view>
+      <checkbox-group bindchange="onConsent" data-field="companyConsent">
+        <label class="check-row"><checkbox value="1" checked="{{companyConsent}}" /><text>我同意将企业资料用于本次招商联系；我的信息不会提供给第三方。</text></label>
+      </checkbox-group>
+      <button class="btn btn-block" disabled="{{companySaving}}" bindtap="submitCompany">{{companySaving ? '提交中…' : '提交企业资料'}}</button>
+    </block>
+  </view>
+
+  <!-- 我的需求 -->
+  <view class="card" wx:if="{{tab === 'needs'}}">
+    <view class="form-title">我的需求</view>
+    <view class="notice-box" wx:if="{{!visitor}}">请先在「联系资料」填写称呼和手机号，再提交选址需求。</view>
+    <block wx:else>
+      <view class="notice-box">已送达的需求由招商后台处理；下方旧记录如标注“仅本机”，请确认内容后重新提交。移除本机记录不会撤销后台已收到的登记。</view>
+      <view class="need-list" wx:if="{{needs.length}}">
+        <view class="need-item" wx:for="{{needs}}" wx:key="nid">
+          <view class="need-main">
+            <view class="need-title">{{item.type}} · {{item.receipt ? '已送达后台' : '仅本机，未提交'}}</view>
+            <view class="need-desc">{{item.desc}}</view>
+            <view class="need-at" wx:if="{{item.at}}">{{item.at}}</view>
+          </view>
+          <button class="btn btn-sm btn-ghost" bindtap="removeNeed" data-nid="{{item.nid}}">移除</button>
+        </view>
+      </view>
+      <view class="need-empty" wx:else>还没有需求记录。填写并提交成功后，招商后台才能收到。</view>
+      <view class="field">
+        <view class="field-label">需求类型<text class="req">*</text></view>
+        <picker range="{{needTypes}}" value="{{needIndex}}" bindchange="onNeedTypeChange">
+          <view class="picker">{{needTypes[needIndex]}} ›</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="field-label">需求描述<text class="req">*</text></view>
+        <textarea class="textarea" value="{{needDesc}}" maxlength="300" placeholder="如：需要松山湖 200㎡ 左右办公室，可尽快入驻，关注租金补贴政策" placeholder-class="input-placeholder" bindinput="onField" data-field="needDesc" />
+      </view>
+      <checkbox-group bindchange="onConsent" data-field="needConsent">
+        <label class="check-row"><checkbox value="1" checked="{{needConsent}}" /><text>我同意将需求资料用于本次招商联系；我的信息不会提供给第三方。</text></label>
+      </checkbox-group>
+      <button class="btn btn-block" disabled="{{needSaving}}" bindtap="submitNeed">{{needSaving ? '提交中…' : '提交需求到后台'}}</button>
+    </block>
+  </view>
+</view>

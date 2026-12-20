@@ -66,9 +66,11 @@ criteria必须完整表达全部硬条件，不能因为目录中没匹配就漏
 
 Deno.serve(async(request:Request)=>{
   const origin=request.headers.get('origin')||'';
+  // 微信小程序 wx.request 不发送浏览器 Origin（或为 servicewechat.com），需要与网页来源一样放行
+  const miniProgram=!origin||origin==='https://servicewechat.com';
   const cors={'Access-Control-Allow-Origin':allowedOrigins.has(origin)?origin:'https://www.dgpark.cn','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS',Vary:'Origin','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
   const respond=(body:unknown,status=200)=>Response.json(body,{status,headers:cors});
-  if(!allowedOrigins.has(origin))return respond({code:'ORIGIN',message:'不允许的请求来源'},403);
+  if(!allowedOrigins.has(origin)&&!miniProgram)return respond({code:'ORIGIN',message:'不允许的请求来源'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(request.method!=='POST')return respond({code:'METHOD',message:'不支持的操作'},405);
   // Supabase gateway verify_jwt stays ON and verifies the project JWT before entry.

@@ -1,0 +1,59 @@
+<view class="consult-page">
+  <block wx:if="{{!success}}">
+    <view class="consult-hero">
+      <view class="hero-mark">咨</view>
+      <view>
+        <view class="hero-title">预约看房 / 获取选址方案</view>
+        <view class="hero-sub">留下需求，招商顾问直接联系你：帮你比面积、算总成本、约看房。</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{listingTitle}}">
+      <view class="listing-summary-label">咨询房源</view>
+      <view class="listing-summary-title">{{listingTitle}}</view>
+      <view class="listing-summary-meta" wx:if="{{listingSummary}}">{{listingSummary}}</view>
+    </view>
+
+    <view class="card">
+      <view class="field-label">咨询类型</view>
+      <view class="chips type-chips">
+        <view class="chip {{type === item ? 'on' : ''}}" wx:for="{{types}}" wx:key="*this" bindtap="onTypeTap" data-type="{{item}}">{{item}}</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">称呼<text class="req">*</text></view>
+        <input class="input" value="{{name}}" maxlength="40" placeholder="怎么称呼您" placeholder-class="input-placeholder"
+          bindinput="onInput" data-field="name" />
+      </view>
+      <view class="field">
+        <view class="field-label">手机号<text class="req">*</text></view>
+        <input class="input" type="number" value="{{phone}}" maxlength="11" placeholder="方便招商顾问联系" placeholder-class="input-placeholder"
+          bindinput="onInput" data-field="phone" />
+      </view>
+      <view class="field">
+        <view class="field-label">留言内容<text class="req">*</text></view>
+        <textarea class="textarea" value="{{content}}" maxlength="3800" auto-height placeholder="例如：我们做电子研发，约 20 人，想找 200㎡ 左右带装修的办公室，2 月入驻，想了解免租期和租金补贴。"
+          placeholder-class="input-placeholder" bindinput="onInput" data-field="content" />
+      </view>
+
+      <checkbox-group bindchange="onConsentChange"><label class="check-row"><checkbox value="1" checked="{{consent}}" /><text>我同意招商顾问通过电话/微信联系我，仅用于本次选址咨询；我的信息不会提供给第三方。</text></label></checkbox-group>
+
+      <view class="notice-box">
+        手机号只用于本次选址联系，不对外提供；回复会出现在「留言」中，可随时撤回。<text wx:if="{{loggedIn}}">当前已登录，留言会自动保存到账号。</text>
+      </view>
+      <view class="field-hint" bindtap="callHotline">着急可直接致电 <text class="green bold">{{hotline}}</text>（{{serviceHours}}）。</view>
+
+      <view class="error-box" wx:if="{{error}}" role="alert">{{error}}</view>
+      <button class="btn btn-block submit-btn" disabled="{{submitting}}" bindtap="submit">{{submitting ? '提交中…' : '提交，让招商顾问联系我'}}</button>
+    </view>
+  </block>
+
+  <view wx:else class="success-box">
+    <view class="success-icon">✓</view>
+    <view class="success-title">留言已送达</view>
+    <view class="success-text">招商顾问会尽快通过你填写的电话联系你。回复可在「留言」中查看，也可以随时撤回。</view>
+    <button class="btn btn-block" bindtap="goMessages">查看我的留言</button>
+    <button class="btn btn-ghost btn-block" bindtap="newConsult">继续咨询</button>
+    <view class="success-hotline" bindtap="callHotline">招商热线 {{hotline}} · {{serviceHours}}</view>
+  </view>
+</view>

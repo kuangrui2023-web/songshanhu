@@ -1,0 +1,15 @@
+.resources-page { padding: 24rpx 24rpx 60rpx; }
+.res-hero { padding: 32rpx 28rpx; border-radius: 32rpx; background: linear-gradient(150deg, #08382A, #0B5C43 60%, #11786a); color: #fff; box-shadow: 0 14rpx 34rpx rgba(11, 92, 67, 0.2); }
+.res-eyebrow { font-size: 22rpx; color: rgba(255, 255, 255, 0.78); letter-spacing: 2rpx; }
+.res-title { margin-top: 12rpx; font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 42rpx; font-weight: 700; line-height: 1.35; }
+.res-desc { margin-top: 14rpx; font-size: 25rpx; line-height: 1.75; color: rgba(255, 255, 255, 0.86); }
+.res-card { margin-top: 22rpx; padding: 26rpx; border-radius: 28rpx; background: #fff; border: 1rpx solid #E1EAE3; }
+.res-card-title { font-size: 30rpx; font-weight: 700; margin-bottom: 8rpx; }
+.res-item { display: flex; align-items: flex-start; gap: 16rpx; padding: 20rpx 0; border-bottom: 1rpx solid #edf2ef; }
+.res-item:last-child { border-bottom: 0; }
+.res-num { flex: 0 0 48rpx; width: 48rpx; height: 48rpx; border-radius: 14rpx; background: #E4F4EC; color: #0B5C43; display: flex; align-items: center; justify-content: center; font-size: 24rpx; font-weight: 700; }
+.res-main { flex: 1; min-width: 0; }
+.res-item-title { font-size: 27rpx; font-weight: 700; }
+.res-item-detail { margin-top: 4rpx; font-size: 23rpx; color: #5B6E65; line-height: 1.65; }
+.res-note { margin-top: 20rpx; padding: 20rpx 22rpx; border-radius: 20rpx; background: #f7faf8; border: 1rpx solid #e3ece7; font-size: 23rpx; color: #5B6E65; line-height: 1.7; }
+.res-actions { margin-top: 24rpx; display: flex; flex-direction: column; gap: 14rpx; }

@@ -1,0 +1,19 @@
+.profile-page { padding: 24rpx 24rpx 60rpx; }
+.profile-hero { display: flex; align-items: center; gap: 18rpx; margin-bottom: 22rpx; }
+.profile-avatar { flex: 0 0 92rpx; width: 92rpx; height: 92rpx; border-radius: 50%; background: #E4F4EC; color: #0B5C43; display: flex; align-items: center; justify-content: center; font-size: 38rpx; font-weight: 700; }
+.profile-main { flex: 1; min-width: 0; }
+.profile-name { font-size: 32rpx; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-sub { margin-top: 4rpx; font-size: 23rpx; color: #5B6E65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8rpx; padding: 8rpx; border-radius: 24rpx; background: #eef4f1; margin-bottom: 20rpx; }
+.tab { height: 70rpx; border-radius: 18rpx; display: flex; align-items: center; justify-content: center; font-size: 26rpx; font-weight: 600; color: #45594F; }
+.tab.on { background: #fff; color: #0B5C43; box-shadow: 0 2rpx 8rpx rgba(18, 37, 28, 0.12); }
+.form-title { font-size: 31rpx; font-weight: 700; margin-bottom: 14rpx; }
+.success-note { color: #0E6B4D; background: #f0f8f4; border-color: #cde6db; }
+.profile-page .btn-block { margin-top: 26rpx; }
+.need-list { margin-top: 8rpx; }
+.need-item { display: flex; align-items: flex-start; gap: 16rpx; padding: 20rpx 0; border-bottom: 1rpx solid #edf2ef; }
+.need-main { flex: 1; min-width: 0; }
+.need-title { font-size: 26rpx; font-weight: 700; }
+.need-desc { margin-top: 6rpx; font-size: 24rpx; color: #45594F; line-height: 1.65; white-space: pre-wrap; word-break: break-all; }
+.need-at { margin-top: 4rpx; font-size: 21rpx; color: #5B6E65; }
+.need-empty { padding: 26rpx 0 8rpx; font-size: 25rpx; color: #5B6E65; line-height: 1.7; }

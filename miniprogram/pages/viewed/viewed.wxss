@@ -1,0 +1,11 @@
+.viewed-page { padding: 26rpx 24rpx 60rpx; }
+.page-title { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 40rpx; font-weight: 700; }
+.page-sub { margin-top: 6rpx; font-size: 23rpx; color: #5B6E65; }
+.viewed-list { display: flex; flex-direction: column; gap: 14rpx; margin-top: 20rpx; }
+.viewed-card { display: flex; gap: 16rpx; padding: 18rpx; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 24rpx; }
+.viewed-photo { flex: 0 0 190rpx; width: 190rpx; height: 140rpx; border-radius: 18rpx; display: block; }
+.viewed-photo.photo-fallback { font-size: 38rpx; }
+.viewed-body { flex: 1; min-width: 0; }
+.viewed-title { font-size: 27rpx; font-weight: 700; line-height: 1.45; }
+.viewed-meta { margin-top: 8rpx; font-size: 23rpx; color: #5B6E65; }
+.viewed-monthly { margin-top: 4rpx; font-size: 22rpx; color: #0B5C43; }

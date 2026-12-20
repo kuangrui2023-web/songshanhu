@@ -1,0 +1,35 @@
+.companies-page { padding-bottom: 60rpx; }
+.page-head { padding: 24rpx 28rpx 6rpx; }
+.page-title { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 40rpx; font-weight: 700; }
+.page-sub { margin-top: 8rpx; font-size: 23rpx; color: #5B6E65; line-height: 1.6; }
+.search-row { padding: 16rpx 24rpx 8rpx; }
+.search-box { display: flex; align-items: center; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 22rpx; padding: 0 12rpx 0 24rpx; height: 84rpx; }
+.search-input { flex: 1; height: 80rpx; font-size: 28rpx; }
+.clear-btn { width: 52rpx; height: 52rpx; border-radius: 50%; background: #f2f5f3; color: #5B6E65; font-size: 24rpx; line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; }
+.clear-btn::after { border: 0; }
+.park-scroll { white-space: nowrap; padding: 8rpx 0; }
+.park-chips { display: inline-flex; padding: 0 24rpx; flex-wrap: nowrap; }
+.industry-chips { padding: 8rpx 24rpx 0; }
+.chart-card { margin: 18rpx 24rpx 0; padding: 24rpx; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 24rpx; }
+.chart-title { font-size: 28rpx; font-weight: 700; }
+.chart-sub { margin-top: 4rpx; font-size: 21rpx; color: #5B6E65; }
+.chart-row { display: flex; align-items: center; gap: 12rpx; margin-top: 16rpx; }
+.chart-name { width: 150rpx; flex: none; font-size: 22rpx; color: #45594F; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart-track { flex: 1; height: 16rpx; border-radius: 999rpx; background: #eef4f1; overflow: hidden; }
+.chart-fill { height: 100%; border-radius: 999rpx; background: #0B5C43; }
+.chart-count { width: 64rpx; flex: none; text-align: right; font-size: 22rpx; color: #5B6E65; }
+.count-line { padding: 18rpx 28rpx 4rpx; font-size: 24rpx; color: #5B6E65; }
+.company-list { display: flex; flex-direction: column; gap: 14rpx; padding: 10rpx 24rpx 0; }
+.company-card { display: flex; align-items: flex-start; gap: 18rpx; padding: 22rpx; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 24rpx; }
+.company-card:active { opacity: 0.9; }
+.company-logo { flex: 0 0 76rpx; width: 76rpx; height: 76rpx; border-radius: 22rpx; background: #E4F4EC; color: #0B5C43; display: flex; align-items: center; justify-content: center; font-size: 30rpx; font-weight: 700; }
+.company-main { flex: 1; min-width: 0; }
+.company-name { font-size: 28rpx; font-weight: 700; color: #12251C; line-height: 1.4; }
+.company-meta { display: flex; flex-wrap: wrap; gap: 6rpx 14rpx; margin-top: 8rpx; font-size: 22rpx; color: #5B6E65; }
+.company-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 10rpx; }
+.company-arrow { align-self: center; color: #9aa8a1; font-size: 34rpx; }
+.load-more { margin: 20rpx 24rpx 0; height: 84rpx; border-radius: 22rpx; background: #fff; border: 1rpx solid #E1EAE3; color: #0B5C43; font-size: 26rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.load-more::after { border: 0; }
+.note { padding: 24rpx 28rpx 0; font-size: 22rpx; color: #5B6E65; line-height: 1.7; }
+.consult-bar { margin: 20rpx 24rpx 0; padding: 22rpx 24rpx; border-radius: 24rpx; background: #f3faf6; border: 1rpx solid #dcebe3; display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.consult-text { font-size: 25rpx; color: #2f5c49; font-weight: 600; }

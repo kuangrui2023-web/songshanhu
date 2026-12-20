@@ -1,0 +1,105 @@
+<view class="listings-page">
+  <view class="toolbar">
+    <view class="search-box">
+      <input class="search-input" value="{{keyword}}" placeholder="搜索面积、预算、小区或关键词" placeholder-class="input-placeholder"
+        bindinput="onKeywordInput" confirm-type="search" />
+      <button class="clear-btn" wx:if="{{keyword}}" bindtap="onClearKeyword">✕</button>
+    </view>
+    <button class="filter-toggle {{activeFilterCount ? 'on' : ''}}" bindtap="toggleFilter">筛选{{activeFilterCount ? '(' + activeFilterCount + ')' : ''}}</button>
+  </view>
+
+  <scroll-view class="usage-scroll" scroll-x enable-flex>
+    <view class="chips usage-chips">
+      <view class="chip {{usage === '全部' ? 'on' : ''}}" bindtap="onUsageTap" data-value="全部">全部</view>
+      <view class="chip {{usage === '写字楼' ? 'on' : ''}}" bindtap="onUsageTap" data-value="写字楼">写字楼</view>
+      <view class="chip {{usage === '厂房' ? 'on' : ''}}" bindtap="onUsageTap" data-value="厂房">厂房</view>
+      <view class="chip {{usage === '研发办公' ? 'on' : ''}}" bindtap="onUsageTap" data-value="研发办公">研发办公</view>
+      <view class="chip {{usage === '仓储' ? 'on' : ''}}" bindtap="onUsageTap" data-value="仓储">仓储</view>
+    </view>
+  </scroll-view>
+
+  <view class="filter-panel" wx:if="{{filterOpen}}">
+    <view class="filter-row">
+      <text class="filter-label">所属片区</text>
+      <picker class="filter-picker" range="{{regionOptions}}" value="{{regionIndex}}" bindchange="onPickerChange" data-key="region">
+        <view class="picker">{{region === '全部' ? '不限片区' : region}} ›</view>
+      </picker>
+    </view>
+    <view class="filter-row">
+      <text class="filter-label">面积</text>
+      <picker class="filter-picker" range="{{areaOptions}}" range-key="label" value="{{areaIndex}}" bindchange="onPickerChange" data-key="area">
+        <view class="picker">{{areaOptions[areaIndex].label}} ›</view>
+      </picker>
+    </view>
+    <view class="filter-row">
+      <text class="filter-label">租金单价</text>
+      <picker class="filter-picker" range="{{rentOptions}}" range-key="label" value="{{rentIndex}}" bindchange="onPickerChange" data-key="rent">
+        <view class="picker">{{rentOptions[rentIndex].label}} ›</view>
+      </picker>
+    </view>
+    <view class="filter-row">
+      <text class="filter-label">朝向</text>
+      <picker class="filter-picker" range="{{orientationOptions}}" value="{{orientationIndex}}" bindchange="onPickerChange" data-key="orientation">
+        <view class="picker">{{orientationOptions[orientationIndex] === '全部' ? '不限朝向' : orientationOptions[orientationIndex]}} ›</view>
+      </picker>
+    </view>
+    <view class="filter-row">
+      <text class="filter-label">装修</text>
+      <picker class="filter-picker" range="{{decorationOptions}}" value="{{decorationIndex}}" bindchange="onPickerChange" data-key="decoration">
+        <view class="picker">{{decorationOptions[decorationIndex] === '全部' ? '不限装修' : decorationOptions[decorationIndex]}} ›</view>
+      </picker>
+    </view>
+    <view class="filter-row">
+      <text class="filter-label">格局</text>
+      <picker class="filter-picker" range="{{layoutOptions}}" value="{{layoutIndex}}" bindchange="onPickerChange" data-key="layout">
+        <view class="picker">{{layoutOptions[layoutIndex] === '全部' ? '不限格局' : layoutOptions[layoutIndex]}} ›</view>
+      </picker>
+    </view>
+    <view class="filter-row">
+      <text class="filter-label">排序</text>
+      <picker class="filter-picker" range="{{sortOptions}}" range-key="label" value="{{sortIndex}}" bindchange="onPickerChange" data-key="sort">
+        <view class="picker">{{sortOptions[sortIndex].label}} ›</view>
+      </picker>
+    </view>
+    <view class="filter-actions">
+      <button class="btn btn-sm btn-ghost" bindtap="resetFilters">清除全部筛选</button>
+      <button class="btn btn-sm" bindtap="toggleFilter">完成</button>
+    </view>
+  </view>
+
+  <view class="result-count" wx:if="{{!loading && !error}}">共 {{cards.length}} 套{{cards.length !== allCount ? '（全部 ' + allCount + ' 套）' : ''}} · 松山湖园区在租房源</view>
+
+  <view wx:if="{{loading}}" class="loading-state">正在读取已发布房源…</view>
+  <view wx:elif="{{error}}" class="empty-state">
+    <view class="empty-title">暂时无法读取房源</view>
+    <view>{{error}}</view>
+    <button class="btn btn-sm" bindtap="reload">重新加载</button>
+  </view>
+  <view wx:elif="{{!cards.length}}" class="empty-state">
+    <view class="empty-title">没有符合条件的房源</view>
+    <view>可以放宽筛选条件，或让招商顾问帮你找。</view>
+    <button class="btn btn-sm btn-ghost" bindtap="resetFilters">清除全部筛选</button>
+    <button class="btn btn-sm" bindtap="askConsult">让招商顾问帮我找</button>
+  </view>
+  <view class="listing-list" wx:else>
+    <view class="listing-card" wx:for="{{cards}}" wx:key="id" bindtap="openListing" data-id="{{item.id}}">
+      <view class="listing-photo-wrap">
+        <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" class="listing-photo" lazy-load />
+        <view wx:else class="listing-photo photo-fallback">松山湖</view>
+        <text class="listing-badge" wx:if="{{item.tag}}">{{item.tag}}</text>
+      </view>
+      <view class="listing-body">
+        <view class="listing-title line-clamp-2">{{item.title}}</view>
+        <view class="listing-code" wx:if="{{item.listingCode}}">房源编号：{{item.listingCode}}</view>
+        <view class="listing-sub">{{item.region}} · {{item.floor}} 层 · {{item.area}}㎡ · {{item.orientation}}向</view>
+        <view class="listing-tags"><text class="tag">{{item.layout}}</text><text class="tag">{{item.decoration}}</text><text class="tag">{{item.usage}}</text></view>
+        <view class="listing-price-row">
+          <text class="listing-price">{{item.rentText}}</text>
+          <text class="listing-unit" wx:if="{{item.rentText !== '面议'}}">元/㎡·月</text>
+          <text class="listing-fee">{{item.feeText}}</text>
+        </view>
+        <view class="listing-monthly" wx:if="{{item.monthlyText}}">{{item.monthlyText}}</view>
+      </view>
+    </view>
+  </view>
+</view>

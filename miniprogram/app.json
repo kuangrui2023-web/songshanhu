@@ -1,0 +1,53 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/listings/listings",
+    "pages/listing/listing",
+    "pages/building/building",
+    "pages/companies/companies",
+    "pages/company/company",
+    "pages/consult/consult",
+    "pages/message/message",
+    "pages/mine/mine",
+    "pages/auth/auth",
+    "pages/profile/profile",
+    "pages/account/account",
+    "pages/password/password",
+    "pages/viewed/viewed",
+    "pages/resources/resources"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0B5C43",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "松山湖产业空间",
+    "backgroundColor": "#F6F8F5",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#5B6E65",
+    "selectedColor": "#0B5C43",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/companies/companies",
+        "text": "企业"
+      },
+      {
+        "pagePath": "pages/message/message",
+        "text": "留言"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

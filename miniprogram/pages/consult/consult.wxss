@@ -1,0 +1,17 @@
+.consult-page { padding: 24rpx 24rpx 60rpx; }
+.consult-hero { display: flex; align-items: center; gap: 18rpx; padding: 10rpx 6rpx 22rpx; }
+.hero-mark { flex: 0 0 84rpx; width: 84rpx; height: 84rpx; border-radius: 24rpx; background: linear-gradient(135deg, #0B5C43, #11786a); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 36rpx; font-weight: 700; box-shadow: 0 8rpx 20rpx rgba(11, 92, 67, 0.22); }
+.hero-title { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 36rpx; font-weight: 700; line-height: 1.35; }
+.hero-sub { margin-top: 6rpx; font-size: 24rpx; color: #5B6E65; line-height: 1.6; }
+.listing-summary-label { font-size: 22rpx; color: #5B6E65; }
+.listing-summary-title { margin-top: 6rpx; font-size: 29rpx; font-weight: 700; line-height: 1.45; }
+.listing-summary-meta { margin-top: 8rpx; font-size: 24rpx; color: #45594F; line-height: 1.6; }
+.type-chips { margin-top: 4rpx; }
+.consult-page .field { margin-top: 26rpx; }
+.submit-btn { margin-top: 26rpx; }
+.success-box { padding: 90rpx 20rpx 20rpx; text-align: center; }
+.success-icon { width: 112rpx; height: 112rpx; margin: 0 auto 24rpx; border-radius: 50%; background: #e6f4ee; color: #0B5C43; font-size: 58rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.success-title { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 40rpx; font-weight: 700; }
+.success-text { margin: 16rpx 0 36rpx; font-size: 26rpx; color: #5B6E65; line-height: 1.8; }
+.success-box .btn { margin-top: 16rpx; }
+.success-hotline { margin-top: 28rpx; font-size: 24rpx; color: #5B6E65; }

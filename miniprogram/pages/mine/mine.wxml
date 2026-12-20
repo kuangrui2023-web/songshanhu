@@ -1,0 +1,144 @@
+<view class="mine-page">
+  <view class="mine-head">
+    <view class="mine-user">
+      <view class="mine-avatar">
+        <image wx:if="{{visitor && visitor.avatar}}" src="{{visitor.avatar}}" mode="aspectFill" class="avatar-img" />
+        <text wx:elif="{{loggedIn}}">{{accountInitial}}</text>
+        <text wx:else>{{visitorInitial}}</text>
+      </view>
+      <view class="mine-identity">
+        <view class="mine-name">{{loggedIn ? (visitor && visitor.nick ? visitor.nick : accountName) : (visitor ? visitor.nick : '登录后同步咨询记录')}}</view>
+        <view class="mine-sub" wx:if="{{loggedIn}}">已登录 · {{email}}</view>
+        <view class="mine-sub" wx:elif="{{visitor}}">{{visitor.phoneMasked}}</view>
+        <view class="mine-sub" wx:else>登录 / 注册后可换设备查看留言</view>
+        <view class="mine-sub" wx:if="{{visitor && visitor.customerCode}}">客户编号：{{visitor.customerCode}}</view>
+      </view>
+      <button class="mine-head-btn" wx:if="{{loggedIn}}" bindtap="openAccount">账号</button>
+      <button class="mine-head-btn" wx:else bindtap="goLogin">{{visitor ? '编辑资料' : '登录'}}</button>
+    </view>
+
+    <!-- 未登录：登录/注册入口 -->
+    <view class="account-entry" wx:if="{{!loggedIn}}">
+      <view class="entry-text">
+        <view class="entry-title">登录 / 注册账号</view>
+        <view class="entry-sub">换设备后仍能查看登录后提交的留言与回复</view>
+      </view>
+      <button class="btn btn-sm entry-btn" bindtap="goLogin">去登录</button>
+    </view>
+  </view>
+
+  <!-- 统计 -->
+  <view class="mine-stats">
+    <view><text class="stat-num serif">{{loadingMsgs ? '…' : stats.messages}}</text><text class="stat-label">我的咨询</text></view>
+    <view><text class="stat-num serif">{{loadingMsgs ? '…' : stats.replied}}</text><text class="stat-label">已回复</text></view>
+    <view><text class="stat-num serif">{{stats.viewed}}</text><text class="stat-label">浏览记录</text></view>
+  </view>
+
+  <view class="error-box mine-error" wx:if="{{loggedIn && accountError}}">
+    {{accountError}} <button class="link-btn" bindtap="reloadAccount">重新加载</button>
+  </view>
+
+  <!-- 新账号完善联系资料 -->
+  <view class="setup-card" wx:if="{{canSetup}}">
+    <view class="setup-icon">＋</view>
+    <view class="setup-main">
+      <view class="setup-title">完善联系资料</view>
+      <view class="setup-sub">留下称呼和手机号，招商顾问回电、预约看房更方便；仅用于本次选址联系。</view>
+    </view>
+    <button class="btn btn-sm" bindtap="goProfile">去完善</button>
+  </view>
+
+  <!-- 新用户引导 -->
+  <view class="onboarding" wx:if="{{showOnboarding}}">
+    <view class="onboarding-title">欢迎使用，接下来可以</view>
+    <view class="quick-grid">
+      <view class="quick-btn" bindtap="goHome"><text class="quick-title">找房源</text><text class="quick-sub">写字楼 / 厂房</text></view>
+      <view class="quick-btn" bindtap="goConsult"><text class="quick-title">咨询招商顾问</text><text class="quick-sub">预约看房 / 问租金</text></view>
+      <view class="quick-btn" bindtap="goMyNeeds"><text class="quick-title">填写选址需求</text><text class="quick-sub">面积 / 人数 / 时间</text></view>
+    </view>
+  </view>
+
+  <!-- 菜单 -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="goMyCompany">
+      <view class="menu-ico">企</view>
+      <view class="menu-text">我的企业</view>
+      <view class="menu-val">{{visitor ? ((visitor.company && visitor.company.name) ? visitor.company.name : '去完善') : (loggedIn ? '完善资料后使用' : '填写后使用')}}</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goMyNeeds">
+      <view class="menu-ico">需</view>
+      <view class="menu-text">我的需求</view>
+      <view class="menu-val">{{visitor ? ((visitor.needs && visitor.needs.length) ? visitor.needs.length + ' 项' : '去填写') : (loggedIn ? '完善资料后使用' : '填写后使用')}}</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goMessages">
+      <view class="menu-ico">信</view>
+      <view class="menu-text">我的留言咨询</view>
+      <view class="menu-val">{{loadingMsgs ? '读取中…' : stats.messages + ' 条'}}</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goViewed">
+      <view class="menu-ico">览</view>
+      <view class="menu-text">浏览记录</view>
+      <view class="menu-val">{{stats.viewed}} 条</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="callHotline">
+      <view class="menu-ico">电</view>
+      <view class="menu-text">招商热线</view>
+      <view class="menu-val">{{hotline}}</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="showAbout">
+      <view class="menu-ico">介</view>
+      <view class="menu-text">关于平台</view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="menu-list">
+    <view class="menu-item" wx:if="{{loggedIn}}" bindtap="goPassword">
+      <view class="menu-ico">密</view>
+      <view class="menu-text">修改密码</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" wx:if="{{loggedIn}}" bindtap="logout">
+      <view class="menu-ico gray-ico">退</view>
+      <view class="menu-text">退出登录</view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" wx:if="{{visitor}}" bindtap="clearVisitor">
+      <view class="menu-ico gray-ico">清</view>
+      <view class="menu-text">清除本机资料</view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="mine-foot">
+    <view>松山湖产业空间</view>
+    <view wx:if="{{loggedIn}}">留言与回复保存在云端，换设备登录同一邮箱可查看</view>
+    <view wx:if="{{loggedIn}}">联系资料（称呼、手机号）保存在当前小程序本机，用于招商顾问联系</view>
+    <block wx:else>
+      <view>房源、咨询及已提交的企业／需求资料保存在云端</view>
+      <view>登录后提交的留言归入账号；本机回执用于查看未登录时的回复</view>
+    </block>
+  </view>
+
+  <!-- 关于平台 -->
+  <view class="modal-mask" wx:if="{{showAbout}}" bindtap="closeAbout">
+    <view class="modal-sheet" catchtap="noop">
+      <view class="modal-head"><text class="modal-title">关于平台</text><button class="modal-close" bindtap="closeAbout">✕</button></view>
+      <view class="modal-body">
+        <view class="about-hero">
+          <view class="about-name">松山湖产业空间</view>
+          <view class="about-desc">覆盖松山湖 14 栋园区楼宇，公示在租房源、空置办公室与公开工商企业名录，提供在线选房、预约看房与招商对接服务。</view>
+        </view>
+        <view class="about-line">招商热线：<text class="green bold" bindtap="callHotline">{{hotline}}</text></view>
+        <view class="about-line">服务时间：{{serviceHours}}</view>
+        <view class="about-line">入驻服务：工商注册 · 政策申报 · 装修设计 · 人才招聘</view>
+        <view class="about-note">小程序为网页前台复刻版，与网站共享同一份 Supabase 数据。</view>
+      </view>
+    </view>
+  </view>
+</view>

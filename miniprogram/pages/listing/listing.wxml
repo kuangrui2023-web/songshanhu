@@ -1,0 +1,97 @@
+<view class="detail-page page-with-bar">
+  <view wx:if="{{loading}}" class="loading-state">正在读取房源详情…</view>
+  <view wx:elif="{{error}}" class="empty-state">
+    <view class="empty-title">房源详情加载失败</view>
+    <view>{{error}}</view>
+    <button class="btn btn-sm" bindtap="reload">重新加载</button>
+  </view>
+  <view wx:elif="{{notFound}}" class="empty-state">
+    <view class="empty-title">没有找到这套房源</view>
+    <view>它可能已经下架或链接有误。</view>
+    <button class="btn btn-sm" bindtap="goConsultList">在线咨询招商顾问</button>
+  </view>
+
+  <block wx:elif="{{item}}">
+    <view class="gallery">
+      <swiper wx:if="{{item.hasPhotos}}" class="gallery-swiper" circular bindchange="onSwiperChange">
+        <swiper-item wx:for="{{item.photos}}" wx:key="*this">
+          <image src="{{item}}" mode="aspectFill" class="gallery-image" bindtap="previewPhoto" data-index="{{index}}" />
+        </swiper-item>
+      </swiper>
+      <view wx:else class="gallery-empty photo-fallback">松山湖产业空间</view>
+      <view class="gallery-count" wx:if="{{item.hasPhotos}}">{{current + 1}} / {{item.photos.length}}</view>
+      <text class="gallery-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+    </view>
+
+    <view class="detail-card">
+      <view class="detail-title">{{item.title}}</view>
+      <view class="detail-code" wx:if="{{item.listingCode}}">房源编号：{{item.listingCode}}</view>
+      <view class="price-line">
+        <text class="price-num">{{item.rentText}}</text>
+        <text class="price-unit" wx:if="{{item.rent !== null}}">元/㎡·月</text>
+        <text class="price-fee">{{item.feeText}}</text>
+      </view>
+      <view class="detail-tags">
+        <text class="tag tag-green">{{item.usage}}</text>
+        <text class="tag" wx:if="{{item.region}}">{{item.region}}片区</text>
+        <text class="tag">{{item.decoration}}</text>
+        <text class="tag">{{item.layout}}</text>
+        <text class="tag" wx:if="{{item.agentFeeText}}">中介费：{{item.agentFeeText}}</text>
+      </view>
+    </view>
+
+    <view class="detail-card cost-card">
+      <view class="cost-head" bindtap="toggleCosts">
+        <view>
+          <view class="cost-title">每月合计 <text class="cost-note">租金 + 物业费</text></view>
+          <view class="cost-formula">{{item.monthlyRentFormula}}</view>
+        </view>
+        <view class="cost-right">
+          <text class="cost-total">{{item.monthlyTotal}}</text>
+          <text class="cost-toggle">{{showCosts ? '收起' : '明细'}} ›</text>
+        </view>
+      </view>
+      <view class="cost-body" wx:if="{{showCosts}}">
+        <view class="cost-row"><view><view>月租金</view><view class="cost-sub">{{item.monthlyRentFormula}}</view></view><text>{{item.monthlyRent}}</text></view>
+        <view class="cost-row"><view><view>月物业费</view><view class="cost-sub">{{item.monthlyFeeFormula}}</view></view><text>{{item.monthlyFee}}</text></view>
+        <view class="cost-row cost-total-row"><view>每月合计</view><text>{{item.monthlyTotal}}</text></view>
+      </view>
+    </view>
+
+    <view class="detail-card">
+      <view class="card-heading">房源信息</view>
+      <view class="facts-grid">
+        <view class="fact-item" wx:for="{{item.facts}}" wx:key="*this">
+          <text class="fact-label">{{item[0]}}</text>
+          <text class="fact-value">{{item[1]}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="detail-card">
+      <view class="card-heading">房源介绍</view>
+      <view class="detail-desc">{{item.desc}}</view>
+      <view class="detail-note">房源资料由园区招商发布，具体在租状态、价格与交付条件请以招商顾问现场确认为准。</view>
+    </view>
+
+    <view class="detail-card contact-card">
+      <view class="card-heading">招商联系</view>
+      <view class="contact-row">
+        <view class="contact-avatar">{{item.contactInitial}}</view>
+        <view class="contact-main">
+          <view class="contact-name">{{item.contact}}</view>
+          <view class="contact-phone">{{item.phone || '在线留言联系'}}</view>
+          <view class="contact-extra" wx:if="{{item.wechat}}">微信：{{item.wechat}}</view>
+        </view>
+        <button class="btn btn-sm" wx:if="{{item.phone}}" bindtap="callPhone">拨打电话</button>
+      </view>
+      <button class="btn btn-sm btn-ghost" style="margin-top:16rpx" wx:if="{{item.wechat}}" bindtap="copyWechat">复制微信号</button>
+    </view>
+
+    <view class="fixed-bar">
+      <button class="btn btn-ghost" bindtap="callPhone" wx:if="{{item.phone}}">电话</button>
+      <button class="btn btn-ghost" bindtap="consult" data-type="租金咨询">问租金 / 补贴</button>
+      <button class="btn" bindtap="consult" data-type="预约看房">预约看房</button>
+    </view>
+  </block>
+</view>

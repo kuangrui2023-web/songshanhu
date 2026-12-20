@@ -1,0 +1,17 @@
+.company-detail-page { padding: 20rpx 24rpx 60rpx; }
+.head-card { display: flex; align-items: flex-start; gap: 20rpx; padding: 28rpx; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 28rpx; }
+.company-logo { flex: 0 0 88rpx; width: 88rpx; height: 88rpx; border-radius: 24rpx; background: #E4F4EC; color: #0B5C43; display: flex; align-items: center; justify-content: center; font-size: 34rpx; font-weight: 700; }
+.head-main { flex: 1; min-width: 0; }
+.head-name { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 34rpx; font-weight: 700; line-height: 1.4; }
+.head-badges { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 14rpx; }
+.card { margin-top: 20rpx; padding: 26rpx 28rpx; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 26rpx; }
+.card-heading { font-size: 29rpx; font-weight: 700; margin-bottom: 18rpx; }
+.facts-list { display: flex; flex-direction: column; gap: 16rpx; }
+.fact-row { display: flex; gap: 20rpx; font-size: 26rpx; line-height: 1.65; }
+.fact-label { flex: 0 0 150rpx; color: #5B6E65; }
+.fact-value { flex: 1; min-width: 0; color: #12251C; word-break: break-all; }
+.mask-note { margin-top: 20rpx; padding: 20rpx 24rpx; border-radius: 20rpx; background: #FBF2DF; color: #7a5410; font-size: 23rpx; line-height: 1.7; }
+.tags-wrap { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.scope-text { font-size: 25rpx; line-height: 1.8; color: #2d3f36; white-space: pre-wrap; word-break: break-all; }
+.loading-inline { font-size: 25rpx; color: #5B6E65; }
+.cta-row { display: flex; flex-direction: column; gap: 14rpx; margin-top: 26rpx; }

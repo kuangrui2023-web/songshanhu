@@ -1,0 +1,67 @@
+<view class="companies-page">
+  <view class="page-head">
+    <view class="page-title">公开工商登记企业名录</view>
+    <view class="page-sub" wx:if="{{!loading && !error}}">{{countText}} · 资料来自公开工商信息，部分需打码</view>
+  </view>
+
+  <view class="search-row">
+    <view class="search-box">
+      <input class="search-input" value="{{keyword}}" placeholder="搜索企业名称、行业、楼栋、地址" placeholder-class="input-placeholder"
+        bindinput="onKeywordInput" confirm-type="search" />
+      <button class="clear-btn" wx:if="{{keyword}}" bindtap="onClearKeyword">✕</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-state">正在读取企业名录…</view>
+  <view wx:elif="{{error}}" class="empty-state">
+    <view class="empty-title">企业名录加载失败</view>
+    <view>{{error}}</view>
+    <button class="btn btn-sm" bindtap="reload">重新加载</button>
+  </view>
+  <block wx:else>
+    <scroll-view class="park-scroll" scroll-x enable-flex wx:if="{{parks.length > 1}}">
+      <view class="chips park-chips">
+        <view class="chip {{park === item ? 'on' : ''}}" wx:for="{{parks}}" wx:key="*this" bindtap="onParkTap" data-value="{{item}}">{{item === '全部' ? '全部片区' : item}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="chips industry-chips">
+      <view class="chip {{item.on ? 'on' : 'chip-soft'}}" wx:for="{{industryChips}}" wx:key="name" bindtap="onIndustryTap" data-name="{{item.name}}">{{item.label}}</view>
+    </view>
+
+    <view class="chart-card" wx:if="{{chart.length > 1}}">
+      <view class="chart-title">行业分布</view>
+      <view class="chart-sub">按企业数量排序，前 {{chart.length}} 个行业</view>
+      <view class="chart-row" wx:for="{{chart}}" wx:key="name">
+        <text class="chart-name">{{item.short}}</text>
+        <view class="chart-track"><view class="chart-fill" style="width: {{item.width}}%"></view></view>
+        <text class="chart-count">{{item.count}}</text>
+      </view>
+    </view>
+
+    <view class="count-line">{{countText}}</view>
+
+    <view wx:if="{{!cards.length}}" class="empty-state">
+      <view class="empty-title">没有符合条件的企业</view>
+      <view>试试其他名称、行业或楼栋关键词。</view>
+      <button class="btn btn-sm btn-ghost" bindtap="clearFilters">清除筛选</button>
+    </view>
+    <view class="company-list" wx:else>
+      <view class="company-card" wx:for="{{cards}}" wx:key="id" bindtap="openCompany" data-id="{{item.id}}">
+        <view class="company-logo">{{item.initial}}</view>
+        <view class="company-main">
+          <view class="company-name line-clamp-2">{{item.name}}</view>
+          <view class="company-meta"><text wx:for="{{item.meta}}" wx:key="*this">{{item}}</text></view>
+          <view class="company-tags" wx:if="{{item.tags.length}}"><text wx:for="{{item.tags}}" wx:key="*this" class="tag tag-green">{{item}}</text></view>
+        </view>
+        <text class="company-arrow">›</text>
+      </view>
+    </view>
+    <button class="load-more" wx:if="{{hasMore}}" bindtap="loadMore">显示更多（还剩 {{remaining}} 家）</button>
+    <view class="note">法人姓名、联系电话与邮箱已做脱敏处理；企业资料由公开渠道整理，如需联系企业，请通过招商顾问对接。</view>
+    <view class="consult-bar">
+      <view class="consult-text">想入驻这些企业所在的楼宇？</view>
+      <button class="btn btn-sm" bindtap="askConsult">咨询招商顾问</button>
+    </view>
+  </block>
+</view>

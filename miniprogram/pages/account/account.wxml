@@ -1,0 +1,28 @@
+<view class="account-page">
+  <view class="account-card">
+    <view class="avatar">{{initial}}</view>
+    <view class="account-main">
+      <view class="account-email">{{email}}</view>
+      <view class="account-sub">已登录 · 留言与回复已同步到账号</view>
+    </view>
+  </view>
+
+  <view class="menu-list">
+    <view class="menu-item" bindtap="goMessages">
+      <view class="menu-ico">信</view><view class="menu-text">我的留言</view>
+      <view class="menu-val">{{loading ? '读取中…' : messagesCount + ' 条'}}</view><view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goPassword">
+      <view class="menu-ico">密</view><view class="menu-text">修改密码</view><view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goProfile">
+      <view class="menu-ico">联</view><view class="menu-text">{{hasProfile ? '编辑联系资料' : '完善联系资料'}}</view>
+      <view class="menu-val">{{hasProfile ? '已保存' : '去完善'}}</view><view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="logout">
+      <view class="menu-ico gray-ico">退</view><view class="menu-text">退出登录</view><view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="account-note">退出登录后需要重新输入邮箱和密码；本机浏览器/小程序保存的匿名留言回执仍然保留。</view>
+</view>

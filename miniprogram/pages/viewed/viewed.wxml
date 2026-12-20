@@ -1,0 +1,24 @@
+<view class="viewed-page">
+  <view class="page-title">浏览记录</view>
+  <view class="page-sub">保存在当前小程序本机，最多保留最近 20 条。</view>
+  <view wx:if="{{loading}}" class="loading-state">正在读取浏览记录…</view>
+  <view wx:elif="{{error}}" class="empty-state">
+    <view class="empty-title">读取失败</view><view>{{error}}</view>
+  </view>
+  <view wx:elif="{{!cards.length}}" class="empty-state">
+    <view class="empty-title">暂无浏览记录</view>
+    <view>去看过的房源会显示在这里。</view>
+    <button class="btn btn-sm" bindtap="goHome">去找房源</button>
+  </view>
+  <view class="viewed-list" wx:else>
+    <view class="viewed-card" wx:for="{{cards}}" wx:key="id" bindtap="openListing" data-id="{{item.id}}">
+      <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" class="viewed-photo" />
+      <view wx:else class="viewed-photo photo-fallback">松</view>
+      <view class="viewed-body">
+        <view class="viewed-title line-clamp-2">{{item.title}}</view>
+        <view class="viewed-meta">{{item.area}}㎡ · {{item.layout}} · {{item.rentText}}</view>
+        <view class="viewed-monthly" wx:if="{{item.monthlyText}}">{{item.monthlyText}}</view>
+      </view>
+    </view>
+  </view>
+</view>

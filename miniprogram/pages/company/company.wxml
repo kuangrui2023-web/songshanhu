@@ -1,0 +1,59 @@
+<view class="company-detail-page">
+  <view wx:if="{{loading}}" class="loading-state">正在读取企业资料…</view>
+  <view wx:elif="{{error}}" class="empty-state">
+    <view class="empty-title">企业资料加载失败</view>
+    <view>{{error}}</view>
+    <button class="btn btn-sm" bindtap="reload">重新加载</button>
+  </view>
+  <view wx:elif="{{notFound}}" class="empty-state">
+    <view class="empty-title">没有找到这家企业</view>
+    <button class="btn btn-sm" bindtap="backList">返回企业名录</button>
+  </view>
+
+  <block wx:elif="{{company}}">
+    <view class="head-card">
+      <view class="company-logo">{{company.initial}}</view>
+      <view class="head-main">
+        <view class="head-name">{{company.name}}</view>
+        <view class="head-badges">
+          <text class="tag tag-green" wx:if="{{company.industry}}">{{company.industry}}</text>
+          <text class="tag {{company.online ? 'tag-green' : 'tag-gold'}}">{{company.status}}</text>
+          <text class="tag" wx:if="{{company.yearText}}">{{company.yearText}}</text>
+          <text class="tag" wx:if="{{company.size}}">{{company.size}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card facts-card">
+      <view class="card-heading">工商信息</view>
+      <view class="facts-list">
+        <view class="fact-row" wx:for="{{company.facts}}" wx:key="*this">
+          <text class="fact-label">{{item[0]}}</text>
+          <text class="fact-value">{{item[1]}}</text>
+        </view>
+        <view class="fact-row" wx:if="{{company.website}}">
+          <text class="fact-label">官网</text>
+          <text class="fact-value green" bindtap="copyWebsite">{{company.website}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="mask-note">为保护企业隐私，法人姓名、电话、邮箱与统一社会信用代码均已打码。需要联系该企业，请由招商顾问协助对接。</view>
+
+    <view class="card" wx:if="{{company.tags.length}}">
+      <view class="card-heading">企业标签</view>
+      <view class="tags-wrap"><text class="tag tag-green" wx:for="{{company.tags}}" wx:key="*this">{{item}}</text></view>
+    </view>
+
+    <view class="card" wx:if="{{company.scopeLoading || company.scope}}">
+      <view class="card-heading">经营范围</view>
+      <view wx:if="{{company.scopeLoading}}" class="loading-inline">正在读取…</view>
+      <view wx:else class="scope-text">{{company.scope}}</view>
+    </view>
+
+    <view class="cta-row">
+      <button class="btn" bindtap="consult">让招商顾问帮我了解这家企业</button>
+      <button class="btn btn-ghost" bindtap="backList">返回名录</button>
+    </view>
+  </block>
+</view>

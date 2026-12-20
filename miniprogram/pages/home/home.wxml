@@ -1,0 +1,188 @@
+<view class="home-page">
+  <!-- Hero 搜索 -->
+  <view class="hero">
+    <view class="hero-eyebrow">东莞 · 松山湖 / 企业空间与产业资源</view>
+    <view class="hero-title"><text>找到适合企业的</text><text>下一处空间</text></view>
+    <view class="hero-desc">写字楼、厂房与研发空间，按面积、租金和交付条件筛选；也可直接告诉 AI 你的需求。</view>
+
+    <view class="search-card">
+      <view class="search-heading">AI 找房</view>
+      <view class="search-composer">
+        <input class="search-input" value="{{query}}" placeholder="例如：200㎡ 带装修办公室" placeholder-class="input-placeholder"
+          bindinput="onQueryInput" bindconfirm="submitSearch" confirm-type="send" maxlength="240" />
+        <button class="search-send" bindtap="submitSearch" disabled="{{searchLoading || !query}}" aria-label="发送找房需求">{{searchLoading ? '…' : '↑'}}</button>
+      </view>
+      <view class="search-privacy">使用 AI 时需求会发送至 AI 服务，请勿填写私人信息。</view>
+
+      <view class="search-suggestions" wx:if="{{!searchResult && !searchError}}">
+        <view class="hot-chip" wx:for="{{examples}}" wx:key="*this" bindtap="onQuickTap" data-text="{{item}}">{{item}}</view>
+      </view>
+
+      <view class="search-exchange" wx:if="{{searchLoading || searchResult || searchError}}">
+        <view class="search-question" wx:if="{{query}}">{{query}}</view>
+        <view class="search-status" wx:if="{{searchLoading}}">
+          <text class="search-status-label">{{searchStage === 'thinking' ? '正在理解需求' : searchStage === 'analyzing' ? '正在匹配条件' : searchStage === 'writing' ? '正在整理结果' : '正在读取房源'}}</text>
+          <text class="search-status-detail">已发布房源</text>
+        </view>
+        <view class="search-error" wx:if="{{searchError}}">
+          <text>{{searchError}}</text>
+          <view class="search-error-actions">
+            <button class="btn btn-sm btn-ghost" bindtap="onRetrySearch">重新匹配</button>
+            <button class="btn btn-sm btn-ghost" bindtap="onClearSearch">清空搜索</button>
+          </view>
+        </view>
+        <block wx:if="{{searchResult}}">
+          <view class="search-response">{{searchResult.reply}}</view>
+          <view class="search-recognized" wx:if="{{searchResult.summary.length}}">
+            <text wx:for="{{searchResult.summary}}" wx:key="*this">{{item}}</text>
+          </view>
+          <view class="search-result-meta">{{searchResult.contactQuestion ? '已查询公开招商资料' : searchResult.calledModel ? 'AI 已返回推荐' : '已按条件筛选'}} · 当前在租 {{listings.length}} 套</view>
+          <view class="search-picks" wx:if="{{searchResult.matchCards.length}}">
+            <view class="search-pick" wx:for="{{searchResult.matchCards}}" wx:key="id" bindtap="openListing" data-id="{{item.id}}">
+              <text class="search-pick-title">{{item.title}}</text>
+              <text class="search-pick-reason" wx:if="{{item.reason}}">{{item.reason}}</text>
+              <text class="search-pick-meta">{{item.area}}㎡ · {{item.rentText === '面议' ? '租金面议' : item.rentText + ' 元/㎡·月'}} · 查看详情 →</text>
+            </view>
+          </view>
+          <view class="search-ai-note">AI 推荐仅供参考，房源条件及费用以招商顾问确认为准。</view>
+          <view class="search-consult" wx:if="{{!searchResult.contactQuestion}}">
+            <text>没找到合适的？</text>
+            <button class="link-btn" bindtap="askConsult">让招商顾问帮我找 →</button>
+          </view>
+        </block>
+        <view class="search-response-actions" wx:if="{{searchResult}}">
+          <button class="link-btn" bindtap="onClearSearch">清空搜索</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="entry-links">
+      <view class="entry-link" bindtap="onEntryUsage" data-usage="写字楼">
+        <text class="entry-link-name">写字楼</text><text class="entry-link-count">{{officeCount}} 套</text>
+      </view>
+      <view class="entry-link" bindtap="onEntryUsage" data-usage="厂房">
+        <text class="entry-link-name">厂房</text><text class="entry-link-count">{{factoryCount ? factoryCount + ' 套' : '登记需求'}}</text>
+      </view>
+      <view class="entry-link" bindtap="openResources">
+        <text class="entry-link-name">产业资源</text><text class="entry-link-count">企业 · 需求 · 服务</text>
+      </view>
+      <view class="entry-link" bindtap="openCompanies">
+        <text class="entry-link-name">公开工商登记企业</text><text class="entry-link-count">{{companyTotal === null ? '读取中' : companyTotal + ' 家'}}</text>
+      </view>
+    </view>
+    <view class="hero-sub">直连园区招商顾问 · 工商注册 · 高新申报 · 股权融资 · 法律咨询</view>
+  </view>
+
+  <!-- KPI -->
+  <view class="kpi-grid">
+    <view class="kpi-card"><text class="kpi-num serif">{{listings.length}}</text><text class="kpi-label">在租房源</text></view>
+    <view class="kpi-card"><text class="kpi-num serif">{{buildingTotal}}</text><text class="kpi-label">园区楼宇</text></view>
+    <view class="kpi-card"><text class="kpi-num serif">{{companyTotalText}}</text><text class="kpi-label">家公开工商登记企业</text></view>
+    <view class="kpi-card"><text class="kpi-num serif">{{vacantTotal}}</text><text class="kpi-label">套空置办公室</text></view>
+  </view>
+
+  <view class="notice-box" wx:if="{{error}}">
+    <text>{{error}}</text>
+    <button class="btn btn-sm btn-ghost" style="margin-top:16rpx" bindtap="reload">重新加载</button>
+  </view>
+
+  <!-- 楼栋导览 -->
+  <view wx:if="{{!error && buildingCards.length}}">
+    <view class="section-title">
+      <text class="title">楼栋导览</text>
+      <text class="more">{{buildingTotal}} 栋</text>
+    </view>
+    <view class="section-sub">点进一栋楼，看每层公开登记企业和空置办公室。</view>
+    <view class="building-list">
+      <view class="building-card" wx:for="{{buildingCards}}" wx:key="id" bindtap="openBuilding" data-id="{{item.id}}">
+        <view class="building-media">
+          <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" class="building-cover" />
+          <view wx:else class="building-cover photo-fallback">{{item.initial}}</view>
+          <text class="building-region">{{item.region}}</text>
+        </view>
+        <view class="building-body">
+          <view class="building-name">{{item.name}}</view>
+          <view class="building-stats">
+            <text><text class="building-stat-num">{{item.companyCount === null ? '—' : item.companyCount}}</text> 家登记企业</text>
+            <text><text class="building-stat-num">{{item.vacantCount}}</text> 套空置</text>
+            <text wx:if="{{item.rentText}}" class="green">{{item.rentText}}</text>
+          </view>
+        </view>
+        <text class="building-arrow">›</text>
+      </view>
+    </view>
+    <button class="more-btn" wx:if="{{buildingTotal > 6}}" bindtap="toggleBuildings">{{buildingsExpanded ? '收起楼栋列表' : '展开全部 ' + buildingTotal + ' 栋楼'}}</button>
+  </view>
+
+  <!-- 在租房源 -->
+  <view wx:if="{{!error}}">
+    <view class="section-title">
+      <text class="title">在租房源</text>
+      <text class="more" bindtap="openListings">全部 {{listings.length}} 套 · 筛选 ›</text>
+    </view>
+    <view wx:if="{{loading}}" class="loading-state">正在读取房源…</view>
+    <view wx:elif="{{!listingCards.length}}" class="empty-state">
+      <view class="empty-title">暂时没有在租房源</view>
+      <view>可以告诉招商顾问你的面积和预算，帮你匹配。</view>
+      <button class="btn btn-sm" bindtap="askConsult">让招商顾问帮我找</button>
+    </view>
+    <view class="listing-list" wx:else>
+      <view class="listing-card" wx:for="{{listingCards}}" wx:key="id" bindtap="openListing" data-id="{{item.id}}">
+        <view class="listing-photo-wrap">
+          <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" class="listing-photo" lazy-load />
+          <view wx:else class="listing-photo photo-fallback">松山湖</view>
+          <text class="listing-badge" wx:if="{{item.tag}}">{{item.tag}}</text>
+        </view>
+        <view class="listing-body">
+          <view class="listing-title line-clamp-2">{{item.title}}</view>
+          <view class="listing-code" wx:if="{{item.listingCode}}">房源编号：{{item.listingCode}}</view>
+          <view class="listing-sub">{{item.floor}} 层 · {{item.area}}㎡ · {{item.orientation}}向</view>
+          <view class="listing-tags"><text class="tag">{{item.layout}}</text><text class="tag">{{item.decoration}}</text></view>
+          <view class="listing-price-row">
+            <text class="listing-price">{{item.rentText}}</text>
+            <text class="listing-unit" wx:if="{{item.rentText !== '面议'}}">元/㎡·月</text>
+            <text class="listing-fee">{{item.feeText}}</text>
+          </view>
+          <view class="listing-monthly" wx:if="{{item.monthlyText}}">{{item.monthlyText}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 公开工商登记企业 -->
+  <view wx:if="{{!error && !companyError && (companyLoading || companyTotal !== null)}}">
+    <view class="section-title">
+      <text class="title">公开工商登记企业</text>
+      <text class="more" bindtap="openCompanies" wx:if="{{companyTotal !== null}}">查看全部 {{companyTotal}} 家 ›</text>
+    </view>
+    <view wx:if="{{companyLoading && companyTotal === null}}" class="loading-state">正在读取企业名录…</view>
+    <block wx:else>
+      <view class="company-summary">
+        <view><text class="cs-num serif">{{companyTotal}}</text><text class="cs-label">家公开工商登记企业</text></view>
+        <view><text class="cs-num serif">{{companyIndustries}}</text><text class="cs-label">个行业</text></view>
+        <view><text class="cs-num serif">{{companyBuildings}}</text><text class="cs-label">栋楼宇</text></view>
+      </view>
+      <view class="chips company-industry-chips">
+        <view class="chip chip-soft" wx:for="{{topIndustries}}" wx:key="name" bindtap="openCompanyByName" data-name="{{item.name}}">{{item.short}} {{item.count}}</view>
+      </view>
+      <view class="company-cards">
+        <view class="company-card" wx:for="{{companyCards}}" wx:key="id" bindtap="openCompany" data-id="{{item.id}}">
+          <view class="company-logo">{{item.initial}}</view>
+          <view class="company-main">
+            <view class="company-name line-clamp-2">{{item.name}}</view>
+            <view class="company-meta"><text wx:for="{{item.meta}}" wx:key="*this">{{item}}</text></view>
+            <view class="company-tags" wx:if="{{item.tags.length}}"><text wx:for="{{item.tags}}" wx:key="*this" class="tag tag-green">{{item}}</text></view>
+          </view>
+          <text class="company-arrow">›</text>
+        </view>
+      </view>
+      <button class="more-btn" bindtap="openCompanies">浏览公开工商登记企业名录 ›</button>
+    </block>
+  </view>
+
+  <view class="home-footer" bindtap="callHotline">
+    <view>松山湖产业空间</view>
+    <view class="footer-line">招商热线 <text class="green bold">{{hotline}}</text> · {{serviceHours}}</view>
+    <view class="footer-note">房源资料由发布方维护 · 公开工商登记企业信息已脱敏</view>
+  </view>
+</view>

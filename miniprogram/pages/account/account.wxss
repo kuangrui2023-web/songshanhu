@@ -1,0 +1,15 @@
+.account-page { padding: 28rpx 24rpx 60rpx; }
+.account-card { display: flex; align-items: center; gap: 20rpx; padding: 28rpx; border-radius: 28rpx; background: #fff; border: 1rpx solid #E1EAE3; }
+.avatar { flex: 0 0 88rpx; width: 88rpx; height: 88rpx; border-radius: 50%; background: linear-gradient(135deg, #71c29a, #17633d); color: #fff; font-size: 36rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.account-main { flex: 1; min-width: 0; }
+.account-email { font-size: 30rpx; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-sub { margin-top: 4rpx; font-size: 23rpx; color: #5B6E65; }
+.menu-list { margin-top: 22rpx; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 26rpx; overflow: hidden; }
+.menu-item { display: flex; align-items: center; gap: 18rpx; padding: 26rpx 24rpx; border-bottom: 1rpx solid #edf2ef; font-size: 28rpx; }
+.menu-item:last-child { border-bottom: 0; }
+.menu-ico { flex: 0 0 56rpx; width: 56rpx; height: 56rpx; border-radius: 16rpx; background: #E4F4EC; color: #0B5C43; display: flex; align-items: center; justify-content: center; font-size: 23rpx; font-weight: 700; }
+.gray-ico { background: #eef1f4; color: #5B6E65; }
+.menu-text { flex: 1; }
+.menu-val { font-size: 23rpx; color: #5B6E65; }
+.menu-arrow { color: #a7b3ad; font-size: 34rpx; }
+.account-note { margin-top: 24rpx; padding: 0 8rpx; font-size: 23rpx; color: #5B6E65; line-height: 1.75; }

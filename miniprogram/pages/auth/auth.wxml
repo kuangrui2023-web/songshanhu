@@ -1,0 +1,71 @@
+<view class="auth-page">
+  <block wx:if="{{notice}}">
+    <view class="notice-card">
+      <view class="notice-icon">✓</view>
+      <view class="notice-title">{{notice.title}}</view>
+      <view class="notice-text">{{notice.text}}</view>
+      <button class="btn btn-block" bindtap="noticeAction">知道了</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="auth-hero">
+      <view class="auth-mark">松</view>
+      <view>
+        <view class="auth-title">{{mode === 'recover' ? '找回密码' : mode === 'signup' ? '创建账号' : '欢迎回来'}}</view>
+        <view class="auth-sub">{{mode === 'recover' ? '输入注册时使用的邮箱，我们会发送重置密码的链接。' : mode === 'signup' ? '注册后自动登录，无需邮箱验证；换手机或电脑也能查看咨询记录。' : '登录后可同步咨询记录，换设备也能查看招商顾问回复。'}}</view>
+      </view>
+    </view>
+
+    <view class="auth-tabs" wx:if="{{mode !== 'recover'}}">
+      <view class="auth-tab {{mode === 'login' ? 'on' : ''}}" bindtap="switchMode" data-mode="login">登录</view>
+      <view class="auth-tab {{mode === 'signup' ? 'on' : ''}}" bindtap="switchMode" data-mode="signup">注册</view>
+    </view>
+
+    <view class="card auth-card">
+      <view class="field">
+        <view class="field-label">邮箱</view>
+        <input class="input" type="text" value="{{email}}" maxlength="254" placeholder="请输入邮箱地址" placeholder-class="input-placeholder"
+          bindinput="onEmailInput" bindconfirm="submit" confirm-type="next" />
+      </view>
+
+      <view class="field" wx:if="{{mode !== 'recover'}}">
+        <view class="field-label">
+          <text>密码</text>
+          <text class="link-btn" wx:if="{{mode === 'login'}}" bindtap="switchMode" data-mode="recover">忘记密码？</text>
+        </view>
+        <view class="pass-wrap">
+          <input class="input" password="{{!showPassword}}" value="{{password}}" maxlength="72"
+            placeholder="{{mode === 'login' ? '请输入密码' : '设置密码（至少 8 位）'}}" placeholder-class="input-placeholder"
+            bindinput="onPasswordInput" bindconfirm="submit" confirm-type="done" />
+          <button class="pass-eye" bindtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</button>
+        </view>
+        <view class="field-hint pwd-hint {{pwdHintClass}}" wx:if="{{mode === 'signup'}}">{{pwdHint}}</view>
+      </view>
+
+      <view class="field" wx:if="{{mode === 'signup'}}">
+        <view class="field-label">确认密码</view>
+        <view class="pass-wrap">
+          <input class="input" password="{{!showConfirm}}" value="{{confirm}}" maxlength="72" placeholder="再输入一次密码"
+            placeholder-class="input-placeholder" bindinput="onConfirmInput" bindconfirm="submit" confirm-type="done" />
+          <button class="pass-eye" bindtap="toggleConfirm">{{showConfirm ? '隐藏' : '显示'}}</button>
+        </view>
+      </view>
+
+      <view class="benefits" wx:if="{{mode === 'login'}}">
+        <text>同步我的咨询记录</text>
+        <text>换设备查看顾问回复</text>
+      </view>
+
+      <view class="notice-box" wx:if="{{mode === 'recover'}}">
+        输入注册时使用的邮箱，我们会发送一封重置密码的邮件，请同时检查垃圾邮件箱。
+        <button class="link-btn" bindtap="switchMode" data-mode="login">返回登录</button>
+      </view>
+      <view class="notice-box" wx:if="{{mode === 'signup'}}">请填写真实可收信的邮箱，忘记密码时用来找回；注册后即可直接使用，无需邮箱验证。</view>
+      <view class="notice-box" wx:if="{{mode === 'login'}}">还没有账号？<button class="link-btn" bindtap="switchMode" data-mode="signup">立即注册</button>，仅需邮箱和密码。</view>
+
+      <view class="error-box" wx:if="{{error}}" role="alert">{{error}}</view>
+      <button class="btn btn-block auth-submit" disabled="{{submitting}}" bindtap="submit">{{submitting ? '提交中…' : mode === 'recover' ? '发送重置邮件' : mode === 'login' ? '登录' : '注册并登录'}}</button>
+    </view>
+  </block>
+</view>

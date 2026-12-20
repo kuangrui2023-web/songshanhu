@@ -1,0 +1,98 @@
+<view class="message-page">
+  <!-- 顶部身份 -->
+  <view class="msg-head">
+    <block wx:if="{{loggedIn}}">
+      <view class="user-row">
+        <view class="avatar">{{accountInitial}}</view>
+        <view class="user-main">
+          <view class="user-name">{{accountName || '已登录用户'}}</view>
+          <view class="user-sub">已登录 · {{email}}</view>
+        </view>
+      </view>
+      <view class="head-actions">
+        <button class="btn btn-sm head-btn" bindtap="newConsult">发起新咨询</button>
+        <button class="btn btn-sm head-btn ghost" bindtap="refreshTap">{{syncing ? '刷新中…' : '刷新'}}</button>
+      </view>
+    </block>
+    <block wx:elif="{{visitor}}">
+      <view class="user-row">
+        <view class="avatar">{{visitorInitial}}</view>
+        <view class="user-main">
+          <view class="user-name">{{visitor.nick}}，你好</view>
+          <view class="user-sub">{{visitor.phone}}</view>
+          <view class="user-sub" wx:if="{{visitor.customerCode}}">客户编号：{{visitor.customerCode}}</view>
+        </view>
+      </view>
+      <view class="head-actions">
+        <button class="btn btn-sm head-btn" bindtap="newConsult">发起在线咨询</button>
+        <button class="btn btn-sm head-btn ghost" bindtap="refreshTap">{{syncing ? '刷新中…' : '刷新'}}</button>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="user-row">
+        <view class="avatar">访</view>
+        <view class="user-main">
+          <view class="user-name">还没有咨询记录</view>
+          <view class="user-sub">登录账号后，换设备也能查看留言与顾问回复</view>
+        </view>
+      </view>
+      <view class="head-actions">
+        <button class="btn btn-sm head-btn" bindtap="newConsult">免费咨询招商顾问</button>
+        <button class="btn btn-sm head-btn ghost" bindtap="goLogin">登录 / 注册</button>
+      </view>
+    </block>
+  </view>
+
+  <!-- 统计 -->
+  <view class="stats-row" wx:if="{{visitor || loggedIn}}">
+    <view><text class="stat-num serif">{{loading ? '…' : stats.total}}</text><text class="stat-label">我的咨询</text></view>
+    <view><text class="stat-num serif">{{loading ? '…' : stats.replied}}</text><text class="stat-label">已回复</text></view>
+    <view><text class="stat-num serif">{{loading ? '…' : stats.pending}}</text><text class="stat-label">待回复</text></view>
+  </view>
+
+  <view class="redo-bar" wx:if="{{redo}}">
+    <view class="redo-text"><text class="bold">留言已撤回</text><text class="small muted">可带回原文，改好后重新提交。</text></view>
+    <view class="redo-actions">
+      <button class="btn btn-sm" bindtap="editAgain">修改后重新留言</button>
+      <button class="btn btn-sm btn-gray" bindtap="closeRedo">关闭</button>
+    </view>
+  </view>
+
+  <view class="error-box" wx:if="{{error}}">{{error}}</view>
+
+  <view wx:if="{{loading}}" class="loading-state">正在读取留言…</view>
+  <view wx:elif="{{!messages.length}}" class="empty-state">
+    <view class="empty-title">还没有咨询记录</view>
+    <view>选房、问价、约看房，都可以直接问招商顾问。</view>
+    <button class="btn btn-sm" bindtap="newConsult">免费咨询招商顾问</button>
+    <button class="btn btn-sm btn-ghost" wx:if="{{!visitor}}" bindtap="fillProfile">填写资料，方便顾问回电</button>
+  </view>
+  <view wx:else class="msg-list">
+    <view class="msg-card" wx:for="{{messages}}" wx:key="id">
+      <view class="msg-top">
+        <view class="msg-title" bindtap="openListing" data-id="{{item.listingId}}">{{item.listingTitle || item.type}}</view>
+        <text class="msg-status {{item.statusClass}}">{{item.statusLabel}}</text>
+      </view>
+      <view class="msg-body">【{{item.type}}】{{item.content}}</view>
+      <view class="msg-reply" wx:if="{{item.reply}}">
+        <view class="reply-label">招商顾问回复：</view>
+        <view>{{item.reply}}</view>
+        <view class="reply-time" wx:if="{{item.repliedAt}}">{{item.repliedAt}}</view>
+      </view>
+      <view class="msg-meta">
+        <text>{{item.createdAt}}</text>
+        <text wx:if="{{item.phoneMasked}}">联系方式 {{item.phoneMasked}}</text>
+      </view>
+      <view class="msg-actions" wx:if="{{item.canWithdraw}}">
+        <button class="link-btn danger-link" bindtap="withdraw" data-id="{{item.id}}">删除并撤回留言</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="msg-foot" wx:if="{{loggedIn}}">
+    登录后提交的留言会保存到账号，换手机或电脑也能查看回复。
+  </view>
+  <view class="msg-foot" wx:else>
+    未登录时留言回执保存在当前小程序本机，清除小程序数据后将无法按手机号找回。
+  </view>
+</view>

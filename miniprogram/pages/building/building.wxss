@@ -1,0 +1,75 @@
+.building-page { padding-bottom: 50rpx; }
+.hero-card { margin: 20rpx 24rpx 0; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 30rpx; overflow: hidden; box-shadow: 0 6rpx 24rpx rgba(18, 37, 28, 0.06); }
+.hero-media { height: 300rpx; background: #dcebe3; }
+.hero-cover { width: 100%; height: 100%; display: block; }
+.hero-cover.photo-fallback { font-size: 80rpx; }
+.hero-body { padding: 26rpx 28rpx 28rpx; }
+.hero-kicker { font-size: 22rpx; color: #5B6E65; }
+.hero-name { margin-top: 6rpx; font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 40rpx; font-weight: 700; line-height: 1.35; }
+.hero-addr { margin-top: 8rpx; font-size: 24rpx; color: #5B6E65; }
+.hero-desc { margin-top: 12rpx; font-size: 25rpx; line-height: 1.7; color: #45594F; white-space: pre-wrap; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 14rpx; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12rpx; margin-top: 22rpx; padding-top: 20rpx; border-top: 1rpx solid #edf2ef; }
+.hero-stats > view { display: flex; flex-direction: column; gap: 4rpx; }
+.stat-num { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 36rpx; font-weight: 700; color: #0B5C43; line-height: 1.2; }
+.stat-label { font-size: 21rpx; color: #5B6E65; }
+.tabs { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 20rpx; }
+.hero-cta { margin-top: 22rpx; }
+
+.section { margin: 22rpx 24rpx 0; padding: 26rpx 26rpx 28rpx; background: #fff; border: 1rpx solid #E1EAE3; border-radius: 28rpx; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.section-name { font-size: 30rpx; font-weight: 700; }
+.section-count { font-size: 22rpx; color: #5B6E65; }
+.company-scroll-wrap { margin: 18rpx -26rpx 0; }
+.company-scroll { white-space: nowrap; }
+.company-list-inline { display: inline-flex; gap: 14rpx; padding: 0 26rpx; }
+.company-chip { display: flex; flex-direction: column; align-items: flex-start; width: 300rpx; flex: none; padding: 18rpx 20rpx; border-radius: 20rpx; background: #f6f8f5; border: 1rpx solid #edf2ef; text-align: left; white-space: normal; }
+.company-chip-name { font-size: 25rpx; font-weight: 600; color: #12251C; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.company-chip-meta { margin-top: 6rpx; font-size: 21rpx; color: #5B6E65; line-height: 1.5; }
+.empty-inline { margin-top: 18rpx; padding: 22rpx; border-radius: 18rpx; background: #f6f8f5; font-size: 24rpx; color: #5B6E65; line-height: 1.7; }
+.cluster-note { margin-top: 16rpx; font-size: 22rpx; color: #8a6a2c; line-height: 1.65; }
+.legend { display: flex; gap: 14rpx; font-size: 21rpx; color: #5B6E65; }
+.legend text { display: inline-flex; align-items: center; gap: 6rpx; }
+.dot { width: 14rpx; height: 14rpx; border-radius: 4rpx; display: inline-block; }
+.dot.occupied { background: #0B5C43; }
+.dot.vacant { background: #9bd8b9; }
+.dot.reserved { background: #e9c986; }
+.section-tip { margin-top: 10rpx; font-size: 22rpx; color: #5B6E65; line-height: 1.65; }
+
+.floor-stack { display: flex; flex-direction: column; gap: 18rpx; margin-top: 20rpx; }
+.floor-row { display: flex; flex-direction: column; gap: 12rpx; padding-bottom: 18rpx; border-bottom: 1rpx solid #edf2ef; }
+.floor-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.floor-label { display: flex; align-items: baseline; gap: 12rpx; }
+.floor-no { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 32rpx; font-weight: 700; color: #0B5C43; }
+.floor-count { font-size: 21rpx; color: #5B6E65; }
+.floor-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; }
+.unit-cell { position: relative; display: flex; flex-direction: column; gap: 4rpx; min-height: 110rpx; padding: 14rpx 12rpx; border-radius: 16rpx; border: 1rpx solid #dcebe3; text-align: left; }
+.unit-cell.occupied { background: #0B5C43; border-color: #0B5C43; color: #fff; }
+.unit-cell.vacant { background: #e3f5ee; border-color: #bfe4d2; color: #0B5C43; }
+.unit-cell.reserved { background: #fbf2df; border-color: #eed9ae; color: #7a5410; }
+.unit-cell.from-listing { box-shadow: 0 0 0 2rpx #0B5C43 inset; }
+.cell-flag { position: absolute; right: 8rpx; top: 8rpx; padding: 2rpx 8rpx; border-radius: 8rpx; background: #0B5C43; color: #fff; font-size: 17rpx; }
+.unit-cell.occupied .cell-flag { background: rgba(255, 255, 255, 0.25); }
+.cell-main { font-size: 24rpx; font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding-right: 4rpx; }
+.cell-meta { font-size: 19rpx; line-height: 1.4; opacity: 0.82; }
+.pending-box { margin-top: 20rpx; padding-top: 18rpx; border-top: 1rpx solid #edf2ef; }
+.pending-title { font-size: 26rpx; font-weight: 700; margin-bottom: 8rpx; }
+.pending-list { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.pending-item { padding: 8rpx 16rpx; border-radius: 12rpx; background: #f6f8f5; color: #45594F; font-size: 22rpx; }
+.floor-note { margin-top: 20rpx; font-size: 21rpx; color: #5B6E65; line-height: 1.65; }
+
+.pop-head { display: flex; flex-direction: column; gap: 10rpx; padding: 26rpx 0 8rpx; }
+.pop-badge { align-self: flex-start; display: inline-flex; padding: 4rpx 14rpx; border-radius: 10rpx; font-size: 21rpx; font-weight: 600; }
+.pop-badge.occupied { background: #0B5C43; color: #fff; }
+.pop-badge.vacant { background: #e3f5ee; color: #0B5C43; }
+.pop-badge.reserved { background: #fbf2df; color: #8a6218; }
+.pop-badge.listing { background: #fff3e4; color: #a8570b; }
+.pop-title { font-size: 30rpx; font-weight: 700; line-height: 1.4; }
+.pop-facts { margin-top: 14rpx; display: flex; flex-direction: column; gap: 10rpx; }
+.pop-fact { display: flex; justify-content: space-between; gap: 16rpx; font-size: 25rpx; line-height: 1.6; }
+.pop-fact text:first-child { color: #5B6E65; flex: none; }
+.pop-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }
+.pop-note { margin-top: 14rpx; font-size: 23rpx; color: #5B6E65; line-height: 1.65; }
+.pop-listing { margin-top: 16rpx; padding: 18rpx 20rpx; border-radius: 18rpx; background: #fff8ee; border: 1rpx solid #f0dcb8; }
+.pop-listing-title { margin-top: 8rpx; font-size: 27rpx; font-weight: 700; }
+.pop-listing-code { margin-top: 4rpx; font-size: 22rpx; color: #8a6218; }

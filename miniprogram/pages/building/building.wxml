@@ -1,0 +1,116 @@
+<view class="building-page">
+  <view wx:if="{{loading}}" class="loading-state">正在读取楼栋资料…</view>
+  <view wx:elif="{{error}}" class="empty-state">
+    <view class="empty-title">楼栋资料加载失败</view>
+    <view>{{error}}</view>
+    <button class="btn btn-sm" bindtap="reload">重新加载</button>
+  </view>
+  <view wx:elif="{{notFound}}" class="empty-state">
+    <view class="empty-title">没有找到这栋楼</view>
+    <view>它可能已下架或链接有误。</view>
+  </view>
+
+  <block wx:elif="{{building}}">
+    <view class="hero-card">
+      <view class="hero-media">
+        <image wx:if="{{building.coverUrl}}" src="{{building.coverUrl}}" mode="aspectFill" class="hero-cover" />
+        <view wx:else class="hero-cover photo-fallback">{{buildingInitial}}</view>
+      </view>
+      <view class="hero-body">
+        <view class="hero-kicker">{{building.region || '松山湖'}}{{building.floorsCount ? ' · ' + building.floorsCount + ' 层' : ''}}</view>
+        <view class="hero-name">{{building.name}}</view>
+        <view class="hero-addr" wx:if="{{building.address}}">{{building.address}}</view>
+        <view class="hero-desc" wx:if="{{building.description}}">{{building.description}}</view>
+        <view class="hero-tags" wx:if="{{building.highlights.length}}">
+          <text class="tag tag-green" wx:for="{{building.highlights}}" wx:key="*this">{{item}}</text>
+        </view>
+        <view class="hero-stats">
+          <view><text class="stat-num">{{stats.companies === null ? '—' : stats.companies}}</text><text class="stat-label">家公开登记企业</text></view>
+          <view><text class="stat-num">{{stats.vacant}}</text><text class="stat-label">套空置办公室</text></view>
+          <view><text class="stat-num">{{stats.areaText}}</text><text class="stat-label">空置面积</text></view>
+        </view>
+        <view class="tabs" wx:if="{{showTabs}}">
+          <view class="chip {{activeTower === item.value ? 'on' : ''}}" wx:for="{{tabs}}" wx:key="value" bindtap="switchTower" data-tower="{{item.value}}">{{item.label}}</view>
+        </view>
+        <button class="btn hero-cta" bindtap="consultBuilding">预约看这栋楼 / 咨询空置房源</button>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <text class="section-name">公开工商登记企业</text>
+        <text class="section-count">{{showTabs ? (activeTower === 'untagged' ? '未标栋' : activeTower + '栋') + ' · ' : ''}}共 {{companyList.length}} 家</text>
+      </view>
+      <view wx:if="{{companyList.length}}" class="company-scroll-wrap">
+        <scroll-view class="company-scroll" scroll-x enable-flex>
+          <view class="company-list-inline">
+            <view class="company-chip" wx:for="{{companyList}}" wx:key="id" bindtap="goCompany" data-id="{{item.id}}">
+              <text class="company-chip-name">{{item.name}}</text>
+              <text class="company-chip-meta">{{item.meta}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+      <view wx:else class="empty-inline">这栋楼暂时没有公开的企业资料，可以点「预约看这栋楼」了解。</view>
+      <view class="cluster-note" wx:if="{{clusterCount}}">另有 {{clusterCount}} 家企业在本楼登记了注册地址（含集群注册），人不在楼内实际办公，因此不算入驻家数，也不在楼层导览中显示。</view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <text class="section-name">楼层导览</text>
+        <view class="legend">
+          <text><text class="dot occupied"></text>登记企业</text>
+          <text><text class="dot vacant"></text>空置</text>
+          <text><text class="dot reserved"></text>预留</text>
+        </view>
+      </view>
+      <view class="section-tip">点绿色格子看空置办公室的面积和租金；深绿格子是公开登记企业（信息已做隐私处理）。</view>
+      <view wx:if="{{!floors.length}}" class="empty-inline">这栋楼的楼层资料还在整理中。可以点「预约看这栋楼」留下需求，招商顾问会帮你确认。</view>
+      <view class="floor-stack" wx:else>
+        <view class="floor-row" wx:for="{{floors}}" wx:key="no">
+          <view class="floor-label"><text class="floor-no">{{item.label}}</text><text class="floor-count">{{item.total}} 格</text></view>
+          <view class="floor-cells">
+            <view class="unit-cell {{cell.cls}}" wx:for="{{item.cells}}" wx:for-item="cell" wx:key="key"
+              bindtap="onCellTap" data-kind="{{cell.kind}}" data-id="{{cell.id}}">
+              <text class="cell-flag" wx:if="{{cell.flag}}">{{cell.flag}}</text>
+              <text class="cell-main">{{cell.main}}</text>
+              <text class="cell-meta">{{cell.meta}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="pending-box" wx:if="{{pending.length}}">
+        <view class="pending-title">楼层待补充的企业</view>
+        <view class="pending-list">
+          <view class="pending-item" wx:for="{{pending}}" wx:key="id" bindtap="goCompany" data-id="{{item.id}}">{{item.name}}</view>
+        </view>
+      </view>
+      <view class="floor-note">楼层导览只展示已整理的楼层；未列出的楼层可能仍有房源。具体面积、租金和交付条件以招商顾问现场确认为准。</view>
+    </view>
+
+    <!-- 弹出详情 -->
+    <view class="modal-mask" wx:if="{{popup}}" bindtap="closePopup">
+      <view class="modal-sheet" catchtap="noop">
+        <view class="pop-head">
+          <text class="pop-badge {{popup.badgeCls}}">{{popup.badge}}</text>
+          <text class="pop-title">{{popup.title}}</text>
+        </view>
+        <view class="pop-facts" wx:if="{{popup.facts.length}}">
+          <view class="pop-fact" wx:for="{{popup.facts}}" wx:key="*this"><text>{{item[0]}}</text><text>{{item[1]}}</text></view>
+        </view>
+        <view class="pop-tags" wx:if="{{popup.tags.length}}"><text class="tag tag-green" wx:for="{{popup.tags}}" wx:key="*this">{{item}}</text></view>
+        <view class="pop-note" wx:if="{{popup.note}}">{{popup.note}}</view>
+        <view class="pop-listing" wx:if="{{popup.listing}}">
+          <text class="pop-badge listing">在租房源</text>
+          <view class="pop-listing-title">{{popup.listing.title}}</view>
+          <view class="pop-listing-code" wx:if="{{popup.listing.listingCode}}">房源编号：{{popup.listing.listingCode}}</view>
+        </view>
+        <view class="modal-foot">
+          <button class="btn" bindtap="popupPrimary">{{popup.primaryText}}</button>
+          <button class="btn btn-ghost" wx:if="{{popup.secondaryText}}" bindtap="popupSecondary">{{popup.secondaryText}}</button>
+          <button class="btn btn-gray" bindtap="closePopup">关闭</button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

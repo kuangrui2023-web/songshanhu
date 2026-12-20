@@ -1,0 +1,25 @@
+<view class="resources-page">
+  <view class="res-hero">
+    <view class="res-eyebrow">松山湖产业资源</view>
+    <view class="res-title">让企业需求找到合作方</view>
+    <view class="res-desc">围绕企业落地与经营需求，提供政策、载体、资金、人才与供应链对接服务；提交需求后由招商顾问人工跟进。</view>
+  </view>
+
+  <view class="res-card">
+    <view class="res-card-title">可对接的资源类型</view>
+    <view class="res-item" wx:for="{{types}}" wx:key="title">
+      <view class="res-num">{{index + 1}}</view>
+      <view class="res-main">
+        <view class="res-item-title">{{item.title}}</view>
+        <view class="res-item-detail">{{item.detail}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="res-note">AI 上下游匹配入口目前为网页版预览，小程序内可通过「提交对接需求」由招商顾问人工对接。</view>
+
+  <view class="res-actions">
+    <button class="btn btn-block" bindtap="submitNeed">提交对接需求</button>
+    <button class="btn btn-ghost btn-block" bindtap="findListing">先去找房源</button>
+  </view>
+</view>

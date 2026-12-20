@@ -1,11 +1,12 @@
 'use client';
 
-import { Building, Building2, MessageSquare, BarChart3, MapPin, Settings, Briefcase } from 'lucide-react';
+import { Building, Building2, MessageSquare, BarChart3, MapPin, Settings, Briefcase, ClipboardList } from 'lucide-react';
 
 const tabs = [
   { key: 'listings', label: '房源', icon: Building2 },
   { key: 'buildings', label: '楼栋', icon: Building },
   { key: 'companies', label: '企业', icon: Briefcase },
+  { key: 'revisit', label: '回访补抓', icon: ClipboardList },
   { key: 'inquiries', label: '留言', icon: MessageSquare },
   { key: 'stats', label: '数据', icon: BarChart3 },
   { key: 'map', label: '地图标注', icon: MapPin },

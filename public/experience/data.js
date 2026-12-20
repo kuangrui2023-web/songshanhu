@@ -63,6 +63,7 @@ function openSheet(html) {
   mask.classList.remove('closing');
   const sheet = $('#sheet');
   sheet.innerHTML = html;
+  sheet.classList.toggle('auth-sheet-mode', /\bauth-body\b|\baccount-done\b/.test(html));
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
   sheet.setAttribute('aria-label', (sheet.querySelector('h3') || {}).textContent || '操作面板');

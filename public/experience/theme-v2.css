@@ -479,3 +479,67 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* 公开招商热线链接样式 */
 .site-footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
+
+/* ================= 登录 / 注册 / 找回密码弹层 ================= */
+.sheet.auth-sheet-mode { max-width: 460px; }
+.sheet.auth-sheet-mode .auth-head { padding: 18px 20px 8px; border-bottom: 0; }
+.sheet.auth-sheet-mode .auth-head h3 { font-size: 14px; font-weight: 600; color: var(--text-3); letter-spacing: .04em; }
+.sheet.auth-sheet-mode .auth-head .sheet-close { width: 32px; height: 32px; background: #f2f5f3; color: var(--text-2); }
+.sheet.auth-sheet-mode .auth-body { padding: 4px 20px 8px; }
+.auth-hero { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+.auth-mark { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--primary), #11786a); box-shadow: 0 6px 16px rgba(11,92,67,.22); }
+.auth-mark svg { width: 23px; height: 23px; }
+.auth-hero b { display: block; font-family: var(--font-serif); font-size: 21px; line-height: 1.3; color: var(--text); }
+.auth-hero span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--text-3); }
+.sheet.auth-sheet-mode .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 6px; padding: 4px; border: 0; border-radius: 12px; background: #eef4f1; }
+.sheet.auth-sheet-mode .auth-tabs button { height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 600; transition: background .16s, color .16s, box-shadow .16s; }
+.sheet.auth-sheet-mode .auth-tabs button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(18,37,28,.12); }
+.auth-body .auth-field { margin-top: 14px; }
+.auth-body .auth-field > label, .auth-body .auth-label-row label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.auth-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.auth-label-row label { margin: 0 !important; }
+.auth-forgot { font-size: 12.5px; padding: 2px 0; color: var(--primary); }
+.sheet.auth-sheet-mode .auth-body .field input { width: 100%; height: 46px; box-sizing: border-box; padding: 0 14px; border: 1px solid #d5e0d9; border-radius: 12px; background: #fff; color: var(--text); font-size: 15px; line-height: 1.4; outline: none; box-shadow: none; transition: border-color .16s, box-shadow .16s; }
+.sheet.auth-sheet-mode .auth-body .field input::placeholder { color: #94a39b; }
+.sheet.auth-sheet-mode .auth-body .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(11,92,67,.12); }
+.sheet.auth-sheet-mode .auth-body .field input[aria-invalid="true"] { border-color: #c13e33; box-shadow: 0 0 0 3px rgba(193,62,51,.10); }
+.auth-pass-wrap { position: relative; }
+.auth-pass-wrap input { padding-right: 76px !important; }
+.auth-eye { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text-3); font-size: 12px; font-family: inherit; cursor: pointer; }
+.auth-eye svg { width: 16px; height: 16px; }
+.auth-eye:hover { color: var(--primary); background: #f3f8f5; }
+.auth-eye[aria-pressed="true"] { color: var(--primary); }
+.auth-eye:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.auth-pwd-hint { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+.auth-pwd-hint.weak { color: #b42318; }
+.auth-pwd-hint.ok { color: #8a5300; }
+.auth-pwd-hint.strong { color: #0e6b4d; }
+.auth-benefits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.auth-benefits span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid #e1eee7; border-radius: 999px; background: #f3f8f5; color: #2f5c49; font-size: 11.5px; line-height: 1.5; }
+.auth-benefits span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2b9a72; }
+.sheet.auth-sheet-mode .auth-note { margin: 14px 0 0; padding: 10px 12px; border: 1px solid #e3ece7; border-radius: 11px; background: #f7faf8; color: var(--text-3); font-size: 12px; line-height: 1.7; }
+.auth-note .account-link { font-size: 12px; padding: 0 2px; text-decoration: underline; text-underline-offset: 2px; }
+.sheet.auth-sheet-mode .auth-foot { padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+.sheet.auth-sheet-mode .auth-foot .btn { height: 46px; margin: 0; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.sheet.auth-sheet-mode .auth-cancel { flex: 0 0 88px; }
+.sheet.auth-sheet-mode .auth-submit { flex: 1; }
+.sheet.auth-sheet-mode .auth-body .inline-field-error { margin-top: 6px; color: #b42318; font-size: 12px; line-height: 1.55; }
+.sheet.auth-sheet-mode .auth-body #intakeRequestError { margin: 14px 0 0; padding: 10px 12px; border: 1px solid #f5cbc6; border-radius: 10px; background: #fef3f2; }
+.auth-notice-body .account-done { padding: 18px 4px 10px; }
+.auth-notice-icon { width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: #e6f4ee; color: var(--primary); }
+.auth-notice-icon svg { width: 24px; height: 24px; }
+.auth-notice-body .account-done b { font-size: 17px; }
+.auth-notice-body .account-done p { font-size: 13px; }
+@media (max-width: 899px) {
+  .sheet.auth-sheet-mode .auth-head { padding: 14px 16px 6px; }
+  .sheet.auth-sheet-mode .auth-body { padding: 2px 16px 8px; }
+  .sheet.auth-sheet-mode .auth-body .field input { font-size: 16px; }
+  .sheet.auth-sheet-mode .auth-foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .auth-hero b { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.auth-sheet-mode .auth-tabs button, .sheet.auth-sheet-mode .auth-body .field input { transition: none; }
+}
+
+/* 去掉旧版表单 .field 的底边线，保留圆角输入框 */
+.sheet.auth-sheet-mode .auth-body .field { padding: 0; border-bottom: 0; }

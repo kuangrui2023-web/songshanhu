@@ -2124,36 +2124,91 @@ function sheetAccount(view) {
   const draft = State.accountEmailDraft || '';
   const isLogin = mode !== 'signup' && mode !== 'recover';
   const isRecover = mode === 'recover';
+  const heading = isRecover ? '找回密码' : isLogin ? '欢迎回来' : '创建账号';
+  const subtitle = isRecover
+    ? '输入注册时使用的邮箱，我们会发送重置密码的链接。'
+    : isLogin
+      ? '登录后可同步咨询记录，换设备也能查看招商顾问回复。'
+      : '注册后自动登录，无需邮箱验证；换手机或电脑也能查看咨询记录。';
+  const eyeBtn = (target) => `<button type="button" class="auth-eye" data-act="account:toggle-password" data-target="${target}" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>显示</span></button>`;
   openSheet(`
-    <div class="sheet-head"><h3>${isRecover ? '找回密码' : '登录 / 注册'}</h3><button class="sheet-close" type="button" data-act="close:sheet">✕</button></div>
-    <div class="sheet-body">
-      ${isRecover ? '' : `<div class="seg account-tabs">
-        <button type="button" class="${isLogin ? 'on' : ''}" data-act="account:view" data-v="login">登录</button>
-        <button type="button" class="${!isLogin ? 'on' : ''}" data-act="account:view" data-v="signup">注册</button>
+    <div class="sheet-head auth-head"><h3>${isRecover ? '找回密码' : '登录 / 注册'}</h3><button class="sheet-close" type="button" data-act="close:sheet" aria-label="关闭">✕</button></div>
+    <div class="sheet-body auth-body">
+      <div class="auth-hero">
+        <span class="auth-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6Z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></svg></span>
+        <div><b>${heading}</b><span>${subtitle}</span></div>
+      </div>
+      ${isRecover ? '' : `<div class="seg account-tabs auth-tabs" role="group" aria-label="登录或注册">
+        <button type="button" class="${isLogin ? 'on' : ''}" data-act="account:view" data-v="login" aria-pressed="${isLogin}">登录</button>
+        <button type="button" class="${!isLogin ? 'on' : ''}" data-act="account:view" data-v="signup" aria-pressed="${!isLogin}">注册</button>
       </div>`}
-      <div class="field"><label for="accEmail">邮箱</label>
-        <input type="email" id="accEmail" maxlength="254" autocomplete="email" inputmode="email" value="${esc(draft)}" placeholder="name@example.com"></div>
-      ${isRecover ? '' : `<div class="field"><label for="accPassword">密码</label>
-        <input type="password" id="accPassword" maxlength="72" autocomplete="${isLogin ? 'current-password' : 'new-password'}" placeholder="至少 8 位"></div>`}
-      ${mode === 'signup' ? `<div class="field"><label for="accConfirm">确认密码</label>
-        <input type="password" id="accConfirm" maxlength="72" autocomplete="new-password" placeholder="再输入一次密码"></div>` : ''}
-      ${isLogin ? `<div style="text-align:right;margin-top:2px"><button type="button" class="account-link" data-act="account:view" data-v="recover">忘记密码？</button></div>` : ''}
-      ${isRecover ? `<div class="code-hint">输入注册时使用的邮箱，我们会发送一封重置密码的邮件，请同时检查垃圾邮件箱。</div>
-        <div style="text-align:center;margin-top:10px"><button type="button" class="account-link" data-act="account:view" data-v="login">返回登录</button></div>`
-        : mode === 'signup' ? `<div class="code-hint">注册后即可直接使用，无需邮箱验证；请填写真实可收信的邮箱，忘记密码时用来找回。</div>`
-        : `<div class="code-hint">登录后提交的留言会保存到账号，换手机或电脑也能查看回复。</div>`}
+      <div class="field auth-field"><label for="accEmail">邮箱</label>
+        <input type="email" id="accEmail" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(draft)}" placeholder="请输入邮箱地址"></div>
+      ${isRecover ? '' : `<div class="field auth-field">
+        <div class="auth-label-row"><label for="accPassword">密码</label>${isLogin ? `<button type="button" class="account-link auth-forgot" data-act="account:view" data-v="recover">忘记密码？</button>` : ''}</div>
+        <div class="auth-pass-wrap">
+          <input type="password" id="accPassword" maxlength="72" autocomplete="${isLogin ? 'current-password' : 'new-password'}" placeholder="${isLogin ? '请输入密码' : '设置密码（至少 8 位）'}">
+          ${eyeBtn('accPassword')}
+        </div>
+        ${mode === 'signup' ? `<div class="auth-pwd-hint" id="accPwdHint" aria-live="polite">至少 8 位，建议同时包含字母和数字</div>` : ''}
+      </div>`}
+      ${mode === 'signup' ? `<div class="field auth-field"><label for="accConfirm">确认密码</label>
+        <div class="auth-pass-wrap">
+          <input type="password" id="accConfirm" maxlength="72" autocomplete="new-password" placeholder="再输入一次密码">
+          ${eyeBtn('accConfirm')}
+        </div>
+      </div>` : ''}
+      ${isLogin ? `<div class="auth-benefits" aria-label="登录后可以"><span>同步我的咨询记录</span><span>换设备查看顾问回复</span></div>` : ''}
+      ${isRecover
+        ? `<div class="code-hint auth-note">输入注册时使用的邮箱，我们会发送一封重置密码的邮件，请同时检查垃圾邮件箱。<button type="button" class="account-link" data-act="account:view" data-v="login">返回登录</button></div>`
+        : mode === 'signup'
+          ? `<div class="code-hint auth-note">请填写真实可收信的邮箱，忘记密码时用来找回；注册后即可直接使用，无需邮箱验证。</div>`
+          : `<div class="code-hint auth-note">还没有账号？<button type="button" class="account-link" data-act="account:view" data-v="signup">立即注册</button>，仅需邮箱和密码。</div>`}
     </div>
-    <div class="sheet-foot">
-      <button class="btn gray" style="flex:0 0 96px" type="button" data-act="close:sheet">取消</button>
-      <button class="btn" type="button" data-act="account:submit" data-v="${mode}">${isRecover ? '发送重置邮件' : isLogin ? '登录' : '注册并登录'}</button>
+    <div class="sheet-foot auth-foot">
+      <button class="btn gray auth-cancel" type="button" data-act="close:sheet">取消</button>
+      <button class="btn auth-submit" type="button" data-act="account:submit" data-v="${mode}">${isRecover ? '发送重置邮件' : isLogin ? '登录' : '注册并登录'}</button>
     </div>`);
+  const sheet = $('#sheet');
+  if (!sheet) return;
+  const submitOnEnter = (id) => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      const button = sheet.querySelector('[data-act="account:submit"]');
+      if (button && !button.disabled) button.click();
+    });
+  };
+  submitOnEnter('accEmail');
+  submitOnEnter('accPassword');
+  submitOnEnter('accConfirm');
+  const pwd = $('#accPassword');
+  const hint = $('#accPwdHint');
+  if (pwd && hint && mode === 'signup') {
+    pwd.addEventListener('input', () => {
+      const v = pwd.value;
+      if (!v) { hint.textContent = '至少 8 位，建议同时包含字母和数字'; hint.className = 'auth-pwd-hint'; }
+      else if (v.length < 8) { hint.textContent = '密码至少需要 8 位'; hint.className = 'auth-pwd-hint weak'; }
+      else if (/[A-Za-z]/.test(v) && /\d/.test(v)) { hint.textContent = '密码强度良好'; hint.className = 'auth-pwd-hint strong'; }
+      else { hint.textContent = '长度已满足，再加数字或字母会更安全'; hint.className = 'auth-pwd-hint ok'; }
+    });
+  }
+  setTimeout(() => {
+    const target = draft && mode === 'login' ? $('#accPassword') : $('#accEmail');
+    target?.focus({ preventScroll: true });
+  }, 50);
 }
 
 function accountNoticeHTML(title, text) {
   return `
-    <div class="sheet-head"><h3>${esc(title)}</h3><button class="sheet-close" type="button" data-act="close:sheet">✕</button></div>
-    <div class="sheet-body"><div class="account-done"><b>${esc(title)}</b><p>${esc(text)}</p></div></div>
-    <div class="sheet-foot"><button class="btn" type="button" data-act="close:sheet">知道了</button></div>`;
+    <div class="sheet-head"><h3>${esc(title)}</h3><button class="sheet-close" type="button" data-act="close:sheet" aria-label="关闭">✕</button></div>
+    <div class="sheet-body auth-body auth-notice-body"><div class="account-done">
+      <span class="auth-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
+      <b>${esc(title)}</b><p>${esc(text)}</p>
+    </div></div>
+    <div class="sheet-foot auth-foot"><button class="btn auth-submit" type="button" data-act="close:sheet">知道了</button></div>`;
 }
 
 async function submitAccount(view) {
@@ -3833,6 +3888,18 @@ document.addEventListener('click', e => {
       break;
     }
     case 'account:submit': void submitAccount(v); break;
+    case 'account:toggle-password': {
+      const target = document.getElementById(el.dataset.target || '');
+      if (!target) break;
+      const show = target.type === 'password';
+      target.type = show ? 'text' : 'password';
+      el.setAttribute('aria-pressed', String(show));
+      el.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+      const label = el.querySelector('span');
+      if (label) label.textContent = show ? '隐藏' : '显示';
+      target.focus({ preventScroll: true });
+      break;
+    }
     case 'account:reload': void loadAccountMessages(true); break;
     case 'account:messages': closeSheet(); setView('message', true); break;
     case 'account:logout': accountLogout(); break;

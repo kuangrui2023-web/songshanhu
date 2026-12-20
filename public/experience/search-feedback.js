@@ -35,7 +35,7 @@
     if(!examples.length)examples.push('写字楼，100–300平');
     return `<div class="searchbar search-conversation">
       <div class="search-heading"><h2>AI找房</h2></div>
-      <div class="search-composer"><label class="sr-only" for="homeSearch">找房需求与补充条件</label><textarea id="homeSearch" rows="2" maxlength="240" enterkeyhint="send" placeholder="${history.length?'可以继续补充面积、预算、装修等要求，我帮你进一步筛选':'比如：20 人团队，要 200㎡ 左右带装修的办公室'}" aria-describedby="homeSearchPrivacy">${esc(value())}</textarea>
+      <div class="search-composer"><label class="sr-only" for="homeSearch">找房需求与补充条件</label><textarea id="homeSearch" rows="2" maxlength="240" enterkeyhint="send" placeholder="${history.length?'可以继续补充面积、预算、装修等要求，我帮你进一步筛选':'例如：200㎡ 带装修办公室'}" aria-describedby="homeSearchPrivacy">${esc(value())}</textarea>
         <button type="button" class="search-send" data-act="search:submit" ${active||!String(value()).trim()?'disabled':''} aria-label="${active?'AI 正在找房':'发送找房需求'}" title="${active?'正在匹配房源':'发送找房需求'}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></svg></button>
       </div>
       <p class="search-disclosure" id="homeSearchPrivacy">描述需求即可由 AI 推荐，再补充条件继续筛选。使用 AI 时需求会发送至 AI 服务，请勿填写私人信息。</p>

@@ -220,7 +220,7 @@
   function homeSection() {
     if (state.error) return '';
     if (state.loading && !state.items.length) {
-      return `<section class="company-home" aria-live="polite"><div class="company-home-head"><h2>入驻企业</h2></div><p class="company-note">正在读取企业名录…</p></section>`;
+      return `<section class="company-home" aria-live="polite"><div class="company-home-head"><h2>公开工商登记企业</h2></div><p class="company-note">正在读取企业名录…</p></section>`;
     }
     if (!state.items.length) return '';
 
@@ -230,7 +230,7 @@
     if (!scope.length) return '';
     const top = industries(scope).slice(0, 4);
     const area = [...new Set(scope.map(item => item.building).filter(Boolean))];
-    const title = parkFilter === '全部' ? '入驻企业' : parkFilter + '入驻企业';
+    const title = parkFilter === '全部' ? '公开工商登记企业' : parkFilter + '公开工商登记企业';
 
     return `<section class="company-home" aria-labelledby="companyHomeTitle">
       <div class="company-home-head">
@@ -238,7 +238,7 @@
         <button type="button" data-act="open:companies">查看全部 ${scope.length} 家 ›</button>
       </div>
       <div class="company-summary">
-        <div><b>${scope.length}</b><span>家企业</span></div>
+        <div><b>${scope.length}</b><span>家公开工商登记企业</span></div>
         <div><b>${new Set(scope.map(item => item.industry).filter(Boolean)).size}</b><span>个行业</span></div>
         <div><b>${area.length || '—'}</b><span>${area.length ? '栋楼宇' : '楼宇待补充'}</span></div>
       </div>
@@ -270,15 +270,15 @@
 
   function renderCompanies() {
     if (state.loading && !state.items.length) {
-      return `<div class="companies-page"><div class="companies-title"><h2>入驻企业名录</h2><p>正在读取企业资料…</p></div>
+      return `<div class="companies-page"><div class="companies-title"><h2>公开工商登记企业名录</h2><p>正在读取企业资料…</p></div>
         <div class="company-list">${Array.from({ length: 3 }, () => '<div class="company-card"><span class="company-logo">·</span><span class="company-card-main"><span class="company-card-name">正在加载</span><span class="company-card-meta"><span>请稍候</span></span></span></div>').join('')}</div></div>`;
     }
     if (state.error) {
-      return `<div class="companies-page"><div class="companies-title"><h2>入驻企业名录</h2><p>${esc(state.error)}</p></div>
+      return `<div class="companies-page"><div class="companies-title"><h2>公开工商登记企业名录</h2><p>${esc(state.error)}</p></div>
         <div class="company-empty"><button type="button" data-act="companies:retry">重新加载</button></div></div>`;
     }
     if (!state.items.length) {
-      return `<div class="companies-page"><div class="companies-title"><h2>入驻企业名录</h2></div><div class="company-empty">还没有发布入驻企业</div></div>`;
+      return `<div class="companies-page"><div class="companies-title"><h2>公开工商登记企业名录</h2></div><div class="company-empty">还没有发布公开工商登记企业</div></div>`;
     }
 
     const allParks = parks();
@@ -286,13 +286,13 @@
 
     return `<div class="companies-page">
       <div class="companies-title">
-        <h2>入驻企业名录</h2>
+        <h2>公开工商登记企业名录</h2>
         <p>共 ${total} 家 · ${esc([...new Set(state.items.map(item => item.building).filter(Boolean))].join('、') || '楼宇信息待补充')} · 资料来自公开工商信息</p>
       </div>
       <div class="company-toolbar">
         <label class="company-search">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4" stroke-linecap="round"/></svg>
-          <input id="companySearch" type="search" enterkeyhint="search" placeholder="搜索企业名称、行业、地址" value="${esc(state.kw)}" aria-label="搜索入驻企业">
+          <input id="companySearch" type="search" enterkeyhint="search" placeholder="搜索企业名称、行业、地址" value="${esc(state.kw)}" aria-label="搜索公开工商登记企业">
         </label>
         <button type="button" class="company-export" data-act="companies:export">导出</button>
       </div>
@@ -313,7 +313,7 @@
       ${chart(list)}
       ${list.length ? `<div class="company-list">${shown.map(card).join('')}</div>` : `<div class="company-empty">没有符合条件的企业<br><button type="button" data-act="companies:clear">清除筛选</button></div>`}
       ${shown.length < list.length ? `<button type="button" class="company-loadmore" data-act="companies:more">显示更多（还剩 ${list.length - shown.length} 家）</button>` : ''}
-      ${list.length ? `<p class="company-note">法人姓名、联系电话与邮箱已做脱敏处理；企业资料由公开渠道整理，如需联系入驻企业，请通过招商顾问对接。</p>` : ''}`;
+      ${list.length ? `<p class="company-note">法人姓名、联系电话与邮箱已做脱敏处理；企业资料由公开渠道整理，如需联系企业，请通过招商顾问对接。</p>` : ''}`;
   }
 
   /** 只重绘结果区：搜索框不重建，焦点和中文输入法的候选字都不会被打断 */
@@ -431,7 +431,7 @@
     const today = new Date();
     const stamp = today.getFullYear() + String(today.getMonth() + 1).padStart(2, '0') + String(today.getDate()).padStart(2, '0');
     link.href = URL.createObjectURL(blob);
-    link.download = `松山湖入驻企业-${state.park === '全部' ? '全部片区' : state.park}-${stamp}.csv`;
+    link.download = `松山湖公开工商登记企业-${state.park === '全部' ? '全部片区' : state.park}-${stamp}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -496,7 +496,7 @@
       case 'company:contact': {
         const name = el.dataset.name || '这家企业';
         if (typeof sheetInquiry === 'function') {
-          sheetInquiry('', '其他问题', { content: `我想了解入驻企业「${name}」的情况，请招商顾问与我联系。` });
+          sheetInquiry('', '其他问题', { content: `我想了解公开工商登记企业「${name}」的情况，请招商顾问与我联系。` });
         } else if (typeof toast === 'function') {
           toast('请在「留言咨询」页面留下需求，招商顾问会与你联系');
         }

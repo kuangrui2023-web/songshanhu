@@ -179,10 +179,11 @@ function renderHome() {
           </button>
           <button type="button" class="entry-link" data-act="open:companies">
             <span class="entry-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"/></svg></span>
-            <span><b>入驻企业</b><em>${companyEntryNote()}</em></span>
+            <span><b>公开工商登记企业</b><em>${companyEntryNote()}</em></span>
           </button>
         </div>
-        <div class="hero-sub">园区直租 · 免佣看房 · 工商注册 · 高新申报 · 股权融资 · 法律咨询</div>
+        <div class="hero-sub">直连园区招商顾问 · 免佣看房 · 工商注册 · 高新申报 · 股权融资 · 法律咨询</div>
+        <div class="hero-contact"><span>招商热线 <a href="tel:${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}">${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}</a></span><span>服务时间 ${SERVICE_HOURS}</span></div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-photo">
@@ -195,7 +196,7 @@ function renderHome() {
         </div>
         <div class="float-card f2">
           <span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-5-4.4-5.7"/></svg></span>
-          <div><b class="serif">${companyTotalText}</b><small>家入驻企业</small></div>
+          <div><b class="serif">${companyTotalText}</b><small>家公开工商登记企业</small></div>
         </div>
       </div>
     </div>
@@ -204,7 +205,7 @@ function renderHome() {
   <div class="kpi-strip">
     <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/></svg></span><div><b>${unavailable ? '—' : online.length}</b><small>在租房源</small></div></div>
     <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 10h2M13 10h2M9 14h2M13 14h2"/></svg></span><div><b>${buildingTotal == null ? '—' : buildingTotal}</b><small>园区楼宇</small></div></div>
-    <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-5-4.4-5.7"/></svg></span><div><b>${companyTotalText}</b><small>家入驻企业</small></div></div>
+    <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.8-1.8-5-4.4-5.7"/></svg></span><div><b>${companyTotalText}</b><small>家公开工商登记企业</small></div></div>
     <div class="kpi"><span class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>${vacantTotal == null ? '—' : vacantTotal}</b><small>套空置办公室</small></div></div>
   </div>
 
@@ -234,7 +235,7 @@ function renderHome() {
       </div>`}
   </div>
   ${companyHomeSection()}
-  <footer class="site-footer">${State.listingsLoading ? "正在读取房源资料…" : State.listingsError ? "房源资料暂未取得" : "已展示 " + filtered.length + " 条结果"} · 房源资料由发布方维护<br>松山湖产业空间</footer>`;
+  <footer class="site-footer">${State.listingsLoading ? "正在读取房源资料…" : State.listingsError ? "房源资料暂未取得" : "已展示 " + filtered.length + " 条结果"} · 房源资料由发布方维护<br>松山湖产业空间 · 招商热线 <a href="tel:${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}">${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}</a> · ${SERVICE_HOURS}</footer>`;
 }
 
 /* ---------------- 地图找房 ---------------- */
@@ -1380,7 +1381,7 @@ async function aiAsk(preset) {
 
 /* ---------------- 视图切换 ---------------- */
 const TAB_META = { home: '松山湖产业空间', message: '我的留言', mine: '我的' };
-const VIEW_TITLE = { detail: '房源详情', admin: '管理后台', resources: '产业资源', companies: '入驻企业', company: '企业详情', building: '楼栋详情' };
+const VIEW_TITLE = { detail: '房源详情', admin: '管理后台', resources: '产业资源', companies: '公开工商登记企业', company: '企业详情', building: '楼栋详情' };
 const TAB_VIEWS = ['home', 'message', 'mine'];
 const ICONS = {
   home: '<path d="M3 10l9-7 9 7v10a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M9 21V12h6v9"/>',
@@ -1833,7 +1834,7 @@ function sheetInquiry(listingId, type, prefill) {
       </div>
       ${intakeConsentHTML('inqConsent')}
       <div style="font-size:11.5px;color:var(--text-3);line-height:1.7">
-        手机号只用于本次选址联系，不对外提供；回复会出现在「留言咨询」，可随时撤回。${l?.phone ? `着急可直接拨打 ${esc(l.contact)} ${esc(l.phone)} 电话联系。` : ''}
+        手机号只用于本次选址联系，不对外提供；回复会出现在「留言咨询」，可随时撤回。<br>着急可直接致电 ${l?.phone ? `${esc(l.contact)} <a href="tel:${esc(l.phone)}" style="color:var(--primary)">${esc(l.phone)}</a>` : `<a href="tel:${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}" style="color:var(--primary)">${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}</a>`}（${SERVICE_HOURS}）。
       </div>
     </div>
     <div class="sheet-foot">
@@ -3236,8 +3237,8 @@ function sheetAbout() {
         </div>
       </div>
       <div style="font-size:13px;color:var(--text-2);line-height:2;margin-top:14px">
-        ${Api.db.settings.hotline ? `<div>招商热线：${esc(Api.db.settings.hotline)}</div>` : ''}
-        <div>服务时间：周一至周六 9:00 - 18:00</div>
+        <div>招商热线：<a href="tel:${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}" style="color:var(--primary)">${esc(Api.db.settings.hotline || HOTLINE_FALLBACK)}</a></div>
+        <div>服务时间：${SERVICE_HOURS}</div>
         <div>入驻服务：工商注册 · 政策申报 · 装修设计 · 人才招聘</div>
         <div style="margin-top:10px;font-size:11.5px;color:var(--text-3)">
           房源与访客数据已接入云端数据库，多设备实时同步。
@@ -3793,7 +3794,7 @@ document.addEventListener('click', e => {
       const title = b ? b.name + ' · 楼层导览' : '松山湖楼栋导览';
       const fallback = () => copyText(url).then(ok => toast(ok ? '链接已复制，粘贴给微信好友即可' : '复制失败，请手动复制地址栏链接'));
       if (navigator.share) {
-        navigator.share({ title, text: '查看每层入驻企业与空置办公室', url }).catch(err => {
+        navigator.share({ title, text: '查看每层公开登记企业与空置办公室', url }).catch(err => {
           if (err && err.name === 'AbortError') return; /* 用户主动取消，不打扰 */
           fallback();
         });

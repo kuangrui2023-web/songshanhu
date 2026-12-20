@@ -249,10 +249,10 @@
       <span class="building-card-body">
         <span class="building-card-kicker">${building.floorsCount ? building.floorsCount + ' 层' : '楼层资料整理中'}${building.address ? ' · ' + esc(building.address) : ''}</span>
         <span class="building-card-title">${esc(building.name)}</span>
-        <span class="building-card-desc">${esc(building.description || '查看每层入驻企业与空置办公室，按楼层快速找到合适位置。')}</span>
+        <span class="building-card-desc">${esc(building.description || '查看每层登记企业与空置办公室，按楼层快速找到合适位置。')}</span>
         ${building.highlights.length ? `<span class="building-card-tags">${building.highlights.slice(0, 4).map((tag) => `<i>${esc(tag)}</i>`).join('')}</span>` : ''}
         <span class="building-card-stats">
-          <span><b>${pending || failed ? '—' : companies.length}</b><em>家入驻企业</em></span>
+          <span><b>${pending || failed ? '—' : companies.length}</b><em>家登记企业</em></span>
           <span><b>${vacant.length}</b><em>套空置办公室</em></span>
           ${Number.isFinite(minRent)
             ? `<span><b>${numberText(minRent)}</b><em>元/㎡·月起</em></span>`
@@ -342,7 +342,7 @@
           ${building.description ? `<p class="building-hero-desc">${esc(building.description)}</p>` : ''}
           ${building.highlights.length ? `<div class="building-hero-tags">${building.highlights.map((tag) => `<i>${esc(tag)}</i>`).join('')}</div>` : ''}
           <div class="building-hero-stats">
-            <div><b>${pending || companiesError ? '—' : allCompanies.length}</b><span>家入驻企业</span></div>
+            <div><b>${pending || companiesError ? '—' : allCompanies.length}</b><span>家公开登记企业</span></div>
             <div><b>${allVacant.length}</b><span>套空置办公室</span></div>
             <div><b>${areaText(allVacant)}</b><span>空置面积</span></div>
           </div>
@@ -350,11 +350,11 @@
           <button type="button" class="building-hero-cta" data-act="building:inquiry" data-id="">预约看这栋楼 / 咨询空置房源</button>
           <div class="building-hero-companies">
             <div class="building-companies-head">
-              <h3>入驻企业</h3>
+              <h3>公开工商登记企业</h3>
               <span>${pending ? '读取中…' : companiesError ? '读取失败' : (showTabs ? towerLabel(activeTower) + ' · ' : '') + '共 ' + companies.length + ' 家' + (companies.length > (compactList ? 4 : 8) ? ' · 可滚动' : '')}</span>
             </div>
             ${companies.length
-              ? `<div class="building-company-list" tabindex="0" role="group" aria-label="${esc(building.name)}的入驻企业">${companyList.map((company) => companyItem(company, !showTabs)).join('')}</div>`
+              ? `<div class="building-company-list" tabindex="0" role="group" aria-label="${esc(building.name)}的公开工商登记企业">${companyList.map((company) => companyItem(company, !showTabs)).join('')}</div>`
               : `<p class="building-companies-empty">${companiesError ? '企业资料暂时读取失败。 <button type="button" class="result-reset" data-act="companies:retry">重新加载</button>' : pending ? '正在读取企业资料…' : '这栋楼暂时没有公开的企业资料，可以点「预约看这栋楼」了解。'}</p>`}
             ${clusterCompanies.length ? `<p class="building-cluster-note">另有 ${clusterCompanies.length} 家企业在本楼登记了注册地址（含集群注册），人不在楼内实际办公，因此不算入驻家数，也不在楼层导览中显示。</p>` : ''}
           </div>
@@ -362,8 +362,8 @@
       </div>
 
       <div class="building-floor-head">
-        <div><h3>楼层导览</h3><p>点绿色格子看空置办公室的面积和租金；深绿格子是已入驻企业（信息已做隐私处理）。</p></div>
-        <div class="building-legend"><span><i class="dot occupied"></i>入驻企业</span><span><i class="dot vacant"></i>空置</span><span><i class="dot reserved"></i>预留</span></div>
+        <div><h3>楼层导览</h3><p>点绿色格子看空置办公室的面积和租金；深绿格子是公开登记企业（信息已做隐私处理）。</p></div>
+        <div class="building-legend"><span><i class="dot occupied"></i>登记企业</span><span><i class="dot vacant"></i>空置</span><span><i class="dot reserved"></i>预留</span></div>
       </div>
 
       ${floorList.length ? `<div class="floor-stack">${floorList.map(floorRow).join('')}</div>` : `<div class="building-empty">这栋楼的楼层资料还在整理中。可以点「咨询这栋楼」留下需求，招商顾问会帮你确认。</div>`}
@@ -395,7 +395,7 @@
       <div class="floor-cells">
         ${companies.map((company) => `<button type="button" class="unit-cell occupied" data-act="building:cell" data-kind="company" data-id="${esc(company.id)}" aria-label="${esc(company.name)}，查看企业信息">
           <span class="unit-cell-main">${esc(shortCompany(company.name))}</span>
-          <span class="unit-cell-meta">${esc([roomText(company), company.industry].filter(Boolean).join(' · ') || '入驻企业')}</span>
+          <span class="unit-cell-meta">${esc([roomText(company), company.industry].filter(Boolean).join(' · ') || '登记企业')}</span>
         </button>`).join('')}
         ${units.map((unit) => `<button type="button" class="unit-cell ${unit.status}${unit.listingId ? ' from-listing' : ''}" data-act="building:cell" data-kind="unit" data-id="${esc(unit.id)}" aria-label="${esc(towerText(unit) + floorText(floor.no) + ' ' + (roomText(unit) || '整层'))}，${esc(FLOOR_BADGE[unit.status] || '空置')}${unit.listingId ? '，在租房源' : ''}，查看详情">
           ${unit.listingId ? '<span class="unit-cell-flag">在租</span>' : ''}
@@ -425,7 +425,7 @@
         ['经营状态', item.status],
         ['人员规模', item.size],
       ].filter(([, value]) => value);
-      return `<div class="floor-pop-head"><span class="floor-pop-badge occupied">入驻企业</span><b>${esc(item.name)}</b></div>
+      return `<div class="floor-pop-head"><span class="floor-pop-badge occupied">登记企业</span><b>${esc(item.name)}</b></div>
         ${facts.length ? `<dl class="floor-pop-facts">${facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
         ${item.tags.length ? `<div class="floor-pop-tags">${item.tags.slice(0, 4).map((tag) => `<i>${esc(tag)}</i>`).join('')}</div>` : ''}
         <div class="floor-pop-actions"><button type="button" class="pri" data-act="open:company" data-id="${esc(item.id)}">查看企业资料</button></div>`;

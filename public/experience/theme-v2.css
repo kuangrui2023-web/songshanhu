@@ -96,7 +96,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   color: var(--text);
 }
 .home-hero.v2 .hero-intro p { margin: 0 0 18px; max-width: 450px; color: var(--text-2); font-size: 13.5px; line-height: 1.75; }
-.home-hero.v2 .hero-sub { margin-top: 4px; color: var(--text-3); font-size: 11.5px; letter-spacing: .02em; }
+.home-hero.v2 .hero-sub { display: block; margin-top: 4px; color: var(--text-3); font-size: 11.5px; letter-spacing: .02em; }
 
 /* 右侧主视觉 */
 .home-hero.v2 .hero-visual { position: relative; min-height: 290px; }
@@ -474,4 +474,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .sheet-close { border-radius: 50%; }
 @media (max-width: 899px) {
   .company-card-meta, .building-floor-legend, .floor-pop-note { font-size: 12px; }
+}
+
+/* 首页公开招商热线与服务时间 */
+.home-hero.v2 .hero-contact { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--text-2); }
+.home-hero.v2 .hero-contact a, .site-footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
+.home-hero.v2 .hero-contact a:hover, .site-footer a:hover { text-decoration: underline; }
+@media (max-width: 899px) {
+  .home-hero.v2 .hero-contact { color: rgba(255,255,255,.86); font-size: 11px; gap: 3px 12px; margin-top: 5px; }
+  .home-hero.v2 .hero-contact a { color: #fff; }
 }

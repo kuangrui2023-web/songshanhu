@@ -20,6 +20,8 @@ const num = v => Number(String(v == null ? 0 : v).replace(/[^\d.-]/g, '')) || 0;
 const round6 = v => { const n = num(v); return n ? +n.toFixed(6) : 0; };
 const money = n => Number(n || 0).toLocaleString('zh-CN');
 const maskPhone = p => String(p || '').replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+const HOTLINE_FALLBACK = '15999795479';
+const SERVICE_HOURS = '周一至周六 9:00–18:00';
 
 function toast(msg, ms) {
   const t = $('#toast');
@@ -437,7 +439,7 @@ function seedDB() {
     messages: [],
     admins: [],
     settings: {
-      maxAdmins: 5, siteName: '松山湖产业空间', hotline: '',
+      maxAdmins: 5, siteName: '松山湖产业空间', hotline: HOTLINE_FALLBACK,
       // 短信验证码配置（演示模式下不真正发短信，验证码直接提示在页面上）
       sms: { provider: 'demo', sign: '松山湖写字楼', demoShow: true, ttlSec: 300, cooldownSec: 60, maxTry: 5 },
       // 微信分享 / 公众号 JS-SDK 配置占位：填入公众号 appId 后即可启用原生分享
